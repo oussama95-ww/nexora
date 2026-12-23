@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA — Web Agency | Créez. Développez. Réussissez.</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Three.js pour la scène 3D interactive -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#02040a',
+                            900: '#070b14',
+                            850: '#0c1220',
+                            800: '#131b2e',
+                        },
+                        nexora: {
+                            blue: '#0077ff',
+                            cyan: '#00b4ff',
+                            silver: '#e2e8f0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #02040a;
+            color: #e4e4e7;
+        }
+
+        /* Barre de progression de scroll */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #0077ff, #00b4ff, #e2e8f0);
+            z-index: 60;
+            box-shadow: 0 0 12px rgba(0, 180, 255, 0.7);
+            transition: width 0.08s linear;
+        }
+
+        /* Grille architecturale subtile */
+        .bg-grid {
+            background-size: 56px 56px;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+        }
+
+        /* Lueurs radiales alignées sur le logo NEXORA */
+        .hero-glow {
+            background: radial-gradient(circle at 68% 40%, rgba(0, 119, 255, 0.22) 0%, rgba(0, 180, 255, 0.07) 35%, rgba(2, 4, 10, 0) 65%);
+        }
+
+        /* Header glassmorphism */
+        .glass-header {
+            background: rgba(2, 4, 10, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+        }
+
+        /* Point vert pulsant */
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .status-dot {
+            animation: pulse-dot 2s infinite;
+        }
+
+        /* Animations flottantes cartes Hero */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-1 { animation: floatY 5s ease-in-out infinite; }
+        .float-2 { animation: floatY 6.5s ease-in-out infinite 0.6s; }
+        .float-3 { animation: floatY 5.8s ease-in-out infinite 1.2s; }
+
+        /* Cartes surfaces premium + 3D Tilt */
+        .tilt-card {
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.85) 0%, rgba(7, 11, 20, 0.95) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.03, 0.98, 0.52, 0.99), border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tilt-card:hover {
+            border-color: rgba(0, 180, 255, 0.5);
+            box-shadow: 0 28px 60px -20px rgba(0, 119, 255, 0.28);
+        }
+
+        .tilt-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 180, 255, 0.12) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .tilt-card:hover .tilt-glare {
+            opacity: 1;
+        }
+
+        /* Canvas Three.js */
+        #three-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        #three-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Reveal au scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-sky-500 selection:text-white">
+
+    <!-- Barre de progression de scroll -->
+    <div id="scroll-progress"></div>
+
+    <!-- ==================== HEADER STICKY GLASSMORPHISM ==================== -->
+    <header class="fixed top-0 inset-x-0 z-50 glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <!-- Logo NEXORA + Badge Disponible -->
+                <a href="index.html" class="flex items-center gap-3 group shrink-0">
+                    <div class="relative w-11 h-11 rounded-xl bg-black border border-sky-400/25 flex items-center justify-center overflow-hidden shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                        <img
+                            src="GEM_PHOTO_FF302E9F-B3F3-498A-A1AE-E002C2A945F6_L0_001_recent_photo_FE1931CD-3968-4891-8EE4-596237112CB8.jpg"
+                            alt="Logo NEXORA Web Agency"
+                            class="w-full h-full object-cover"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+                        <!-- Fallback SVG vectoriel du monogramme N orbital bleu & argent -->
+                        <div class="hidden w-full h-full items-center justify-center bg-[#02040a]">
+                            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="nexBlue" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#00b4ff"/>
+                                        <stop offset="100%" stop-color="#0055ff"/>
+                                    </linearGradient>
+                                    <linearGradient id="nexSilver" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="100%" stop-color="#94a3b8"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M16 48V18L30 34V16H38V48L24 32V48H16Z" fill="url(#nexBlue)"/>
+                                <path d="M16 18L44 48H35L16 27V18Z" fill="url(#nexSilver)"/>
+                                <path d="M40 16H48V48H40V16Z" fill="url(#nexSilver)"/>
+                                <ellipse cx="32" cy="34" rx="26" ry="9" transform="rotate(-28 32 34)" stroke="url(#nexBlue)" stroke-width="2.6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span data-site="agency_name" class="font-display font-extrabold text-white text-base sm:text-lg tracking-[0.08em] leading-none">
+                            NE<span class="text-sky-400">X</span>ORA
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] text-zinc-400 uppercase mt-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span>
+                            <span>Web Agency • <span data-site="availability_badge">Disponible</span></span>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Navigation Desktop -->
+                <nav class="hidden lg:flex items-center gap-7">
+                    <a href="index.html" class="text-sm font-semibold text-white relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-full after:h-0.5 after:bg-sky-400 after:rounded-full whitespace-nowrap">Accueil</a>
+                    <a href="realisations.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Réalisations</a>
+                    <a href="offres.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Offres</a>
+                    <a href="contact.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Contact</a>
+                </nav>
+
+                <!-- Boutons Espace Pro + CTA & Menu Mobile -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <a href="nexora_espace_pro.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/25 text-zinc-100 text-sm font-semibold transition-colors whitespace-nowrap">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
+                        <span>Espace Pro</span>
+                    </a>
+                    <a href="contact.html" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-sm font-semibold transition-all shadow-lg shadow-sky-500/25 whitespace-nowrap">
+                        <span>Démarrer un projet</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                    <button type="button" id="mobile-toggle" aria-label="Ouvrir le menu" class="lg:hidden p-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-200 hover:text-white">
+                        <i data-lucide="menu" class="w-5 h-5" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-nav" class="hidden lg:hidden bg-obsidian-900/95 backdrop-blur-xl border-b border-sky-400/15 px-4 pt-3 pb-6 space-y-2">
+            <a href="index.html" class="block px-4 py-3 rounded-xl text-sm font-semibold text-white bg-sky-500/15 border border-sky-400/25">Accueil</a>
+            <a href="realisations.html" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Réalisations</a>
+            <a href="offres.html" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Offres</a>
+            <a href="contact.html" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Contact</a>
+            <div class="pt-2 space-y-2.5">
+                <a href="nexora_espace_pro.html" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/25 text-zinc-100 text-sm font-semibold transition-colors">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
+                    <span>Espace Pro</span>
+                </a>
+                <a href="contact.html" class="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-semibold transition-colors">
+                    <span>Démarrer un projet</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION & SCÈNE 3D INTERACTIVE ==================== -->
+    <section class="relative pt-28 pb-20 lg:pt-36 lg:pb-28 bg-grid overflow-hidden">
+        <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Colonne Gauche : Contenu -->
+                <div class="lg:col-span-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-7">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 status-dot"></span>
+                        <span><span data-site="agency_name_plain">NEXORA</span> • Web Agency — <span data-site="availability_badge">Disponible</span></span>
+                    </div>
+
+                    <h1 id="hero-slogan" class="font-display text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.08] mb-6">
+                        Créez. Développez. <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-slate-200">Réussissez.</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-zinc-400 max-w-xl mx-auto lg:mx-0 mb-9 leading-relaxed">
+                        Des sites web d'exception, rapides et pensés pour convertir vos visiteurs en clients. Un accompagnement transparent, réactif et entièrement sur mesure.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
+                        <a href="#realisations" class="w-full sm:w-auto px-7 py-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm sm:text-base transition-all shadow-xl shadow-sky-600/25 inline-flex items-center justify-center gap-2.5">
+                            <span>Voir nos réalisations</span>
+                            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </a>
+                        <a href="contact.html" class="w-full sm:w-auto px-7 py-4 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/20 text-white font-semibold text-sm sm:text-base transition-all inline-flex items-center justify-center gap-2.5">
+                            <span>Demander un devis gratuit</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+
+                    <!-- Barre de confiance rapide -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs text-zinc-400">
+                        <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i> Score Lighthouse 99/100</span>
+                        <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i> Temps &lt; 0.8s</span>
+                        <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i> 100% Responsive</span>
+                        <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i> SEO prêt</span>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Scène 3D Three.js + Cartes flottantes -->
+                <div class="lg:col-span-6 relative h-[380px] sm:h-[440px] lg:h-[500px] flex items-center justify-center">
+                    <div id="three-container" class="rounded-3xl"></div>
+
+                    <!-- Carte flottante 1 : Score Lighthouse -->
+                    <div class="float-1 absolute top-6 left-2 sm:left-6 px-4 py-3 rounded-2xl bg-obsidian-900/85 backdrop-blur-xl border border-sky-400/20 shadow-2xl flex items-center gap-3 pointer-events-none">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-display font-bold text-emerald-400 text-sm">
+                            99
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-white">Lighthouse 99/100</div>
+                            <div class="text-[11px] text-zinc-400">Performance &amp; SEO</div>
+                        </div>
+                    </div>
+
+                    <!-- Carte flottante 2 : Conversion -->
+                    <div class="float-2 absolute bottom-10 left-4 sm:left-10 px-4 py-3 rounded-2xl bg-obsidian-900/85 backdrop-blur-xl border border-sky-400/20 shadow-2xl flex items-center gap-3 pointer-events-none">
+                        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-white">Conversion +140%</div>
+                            <div class="text-[11px] text-zinc-400">Design orienté ROI</div>
+                        </div>
+                    </div>
+
+                    <!-- Carte flottante 3 : Chargement -->
+                    <div class="float-3 absolute top-1/2 -translate-y-1/2 right-2 sm:right-4 px-4 py-3 rounded-2xl bg-obsidian-900/85 backdrop-blur-xl border border-sky-400/20 shadow-2xl flex items-center gap-3 pointer-events-none">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-white">Chargement 0.7s</div>
+                            <div class="text-[11px] text-zinc-400">Code ultra-rapide</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PROCESSUS EN 3 ÉTAPES ==================== -->
+    <section class="py-16 border-t border-white/[0.06] bg-obsidian-900/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                <div class="p-6 rounded-2xl bg-obsidian-900/70 border border-sky-400/15">
+                    <span class="font-display text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">01. Créez</span>
+                    <h3 class="font-display text-xl font-bold text-white mt-2 mb-2">Stratégie &amp; Design sur mesure</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">Une direction artistique alignée sur votre image pour marquer les esprits dès la première seconde.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-obsidian-900/70 border border-sky-400/15">
+                    <span class="font-display text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">02. Développez</span>
+                    <h3 class="font-display text-xl font-bold text-white mt-2 mb-2">Code propre, 3D &amp; Performance</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">Architecture rapide, animations fluides et compatibilité parfaite sur mobile, tablette et ordinateur.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-obsidian-900/70 border border-sky-400/15">
+                    <span class="font-display text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">03. Réussissez</span>
+                    <h3 class="font-display text-xl font-bold text-white mt-2 mb-2">Mise en ligne, SEO &amp; Conversion</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">Un site prêt à attirer des visiteurs qualifiés et à transformer votre trafic en opportunités concrètes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ÉTUDES DE CAS, RÉALISATIONS & GALERIE SUPABASE ==================== -->
+    <section id="realisations" class="py-24 border-t border-white/[0.06]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+                <span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Études de cas</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-3 mb-4">Des réalisations concrètes en ligne</h2>
+                <p class="text-zinc-400 text-sm sm:text-base">Explorez nos projets déployés en production et jugez par vous-même de la qualité de l'expérience.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Projet 1 : Mdmaric.fr -->
+                <article class="tilt-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between reveal">
+                    <div class="tilt-glare"></div>
+                    <div>
+                        <div class="rounded-2xl bg-obsidian-950 border border-white/10 p-4 mb-6">
+                            <div class="flex items-center gap-1.5 mb-4">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                                <span class="ml-3 text-[11px] text-zinc-500 bg-white/5 px-3 py-0.5 rounded-md">https://mdmaric.fr</span>
+                            </div>
+                            <div class="h-44 rounded-xl bg-gradient-to-br from-slate-900 via-sky-950/60 to-blue-950 flex flex-col items-center justify-center p-6 text-center border border-sky-400/15">
+                                <div class="font-display text-2xl font-extrabold text-white tracking-wide mb-2">MDMARIC.FR</div>
+                                <div class="text-xs text-sky-300/90 max-w-xs">Site vitrine professionnel • Expérience fluide &amp; orientée client</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-medium">Sur mesure</span>
+                            <span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-medium">Performance</span>
+                            <span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-medium">Responsive</span>
+                        </div>
+
+                        <h3 class="font-display text-2xl font-bold text-white mb-2">Mdmaric.fr</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+                            Conception d'un site rapide et structuré pour valoriser l'activité, rassurer immédiatement les visiteurs et faciliter la prise de contact.
+                        </p>
+                    </div>
+                    <a href="https://mdmaric.fr" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm transition-all shadow-lg shadow-sky-500/20">
+                        <span>Visiter mdmaric.fr</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                </article>
+
+                <!-- Projet 2 : Parfumia.fr -->
+                <article class="tilt-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between reveal">
+                    <div class="tilt-glare"></div>
+                    <div>
+                        <div class="rounded-2xl bg-obsidian-950 border border-white/10 p-4 mb-6">
+                            <div class="flex items-center gap-1.5 mb-4">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                                <span class="ml-3 text-[11px] text-zinc-500 bg-white/5 px-3 py-0.5 rounded-md">https://parfumia.fr</span>
+                            </div>
+                            <div class="h-44 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950/60 to-sky-950 flex flex-col items-center justify-center p-6 text-center border border-sky-400/15">
+                                <div class="font-display text-2xl font-extrabold text-white tracking-wide mb-2">PARFUMIA.FR</div>
+                                <div class="text-xs text-cyan-200/90 max-w-xs">Univers de marque raffiné • Mobile-First &amp; Conversion</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-medium">Expérience UX</span>
+                            <span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-medium">Conversion</span>
+                            <span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-medium">Mobile-First</span>
+                        </div>
+
+                        <h3 class="font-display text-2xl font-bold text-white mb-2">Parfumia.fr</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+                            Création d'une vitrine élégante mettant en valeur les produits avec un parcours fluide pensé pour maximiser l'engagement sur mobile.
+                        </p>
+                    </div>
+                    <a href="https://parfumia.fr" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm transition-all shadow-lg shadow-sky-500/20">
+                        <span>Visiter parfumia.fr</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                </article>
+            </div>
+
+            <!-- Galerie visuelle dynamique (affichée automatiquement si des photos sont ajoutées dans l'Espace Pro) -->
+            <div id="gallery-showcase" class="hidden mt-16 pt-12 border-t border-white/[0.06]">
+                <div class="flex items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Galerie</span>
+                        <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">Aperçus &amp; créations récentes</h3>
+                    </div>
+                </div>
+                <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== OFFRES & DÉLAIS DE LIVRAISON (synchronisées Supabase) ==================== -->
+    <section id="offres" class="py-24 border-t border-white/[0.06] bg-obsidian-900/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+                <span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Nos formules</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-3 mb-4">Des offres claires, des délais tenus</h2>
+                <p class="text-zinc-400 text-sm sm:text-base">Choisissez la formule adaptée à votre ambition avec un accompagnement direct de bout en bout.</p>
+            </div>
+
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                <!-- Secours affiché instantanément avant la réponse Supabase -->
+                <div class="tilt-card rounded-3xl p-8 flex flex-col justify-between reveal">
+                    <div class="tilt-glare"></div>
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Formule Essentiel</div>
+                        <h3 class="font-display text-2xl font-bold text-white mb-1">Essentiel</h3>
+                        <div class="font-display text-3xl font-extrabold text-white mb-4">390 €</div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-semibold mb-5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Livraison : 2 à 3 jours
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed mb-8">Site vitrine mono-page ou landing page épurée, responsive, rapide et prêt à convertir.</p>
+                    </div>
+                    <a href="contact.html?offre=essentiel" class="w-full py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm text-center transition-colors">
+                        Choisir Essentiel
+                    </a>
+                </div>
+
+                <div class="tilt-card rounded-3xl p-8 flex flex-col justify-between border-sky-400/50 shadow-xl shadow-sky-900/25 reveal">
+                    <div class="tilt-glare"></div>
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-sky-300">Formule Professionnel</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-bold uppercase tracking-wider">Recommandé</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-white mb-1">Professionnel</h3>
+                        <div class="font-display text-3xl font-extrabold text-white mb-4">690 €</div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-200 text-xs font-semibold mb-5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Livraison : 4 à 6 jours
+                        </div>
+                        <p class="text-sm text-zinc-200 leading-relaxed mb-8">Site multi-pages complet, design sur mesure, SEO optimisé, animations fluides et accompagnement dédié.</p>
+                    </div>
+                    <a href="contact.html?offre=professionnel" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm text-center transition-all shadow-lg shadow-sky-500/25">
+                        Choisir Professionnel
+                    </a>
+                </div>
+
+                <div class="tilt-card rounded-3xl p-8 flex flex-col justify-between reveal">
+                    <div class="tilt-glare"></div>
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Formule Ultimate</div>
+                        <h3 class="font-display text-2xl font-bold text-white mb-1">Ultimate</h3>
+                        <div class="font-display text-3xl font-extrabold text-white mb-4">1 190 €</div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-semibold mb-5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Livraison : jusqu'à 12 jours
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed mb-8">Expérience sur mesure haut de gamme, visuels/scènes 3D interactifs, fonctionnalités avancées et optimisation maximale.</p>
+                    </div>
+                    <a href="contact.html?offre=ultimate" class="w-full py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm text-center transition-colors">
+                        Choisir Ultimate
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BANDEAU CTA FINAL ==================== -->
+    <section class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto rounded-3xl p-8 sm:p-14 text-center bg-gradient-to-br from-sky-600 via-blue-700 to-slate-900 border border-sky-400/25 shadow-2xl shadow-sky-900/35 relative overflow-hidden reveal">
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                Prêt à lancer votre prochain site avec <span data-site="agency_name_plain">NEXORA</span> ?
+            </h2>
+            <p class="text-sky-100/90 text-base sm:text-lg max-w-2xl mx-auto mb-9">
+                Discutons de votre projet dès aujourd'hui et obtenez une proposition claire, rapide et sans engagement.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="contact.html" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-blue-700 hover:bg-zinc-100 font-bold text-sm sm:text-base transition-all shadow-xl inline-flex items-center justify-center gap-2">
+                    <span>Démarrer un projet</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+                <a data-site="contact_phone_link" href="tel:0619345305" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm sm:text-base transition-all inline-flex items-center justify-center gap-2">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                    <span>06 19 34 53 05</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ÉPURÉ NEXORA ==================== -->
+    <footer class="bg-obsidian-900 border-t border-sky-400/10 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/[0.06]">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-black border border-sky-400/25 overflow-hidden flex items-center justify-center">
+                            <img
+                                src="GEM_PHOTO_FF302E9F-B3F3-498A-A1AE-E002C2A945F6_L0_001_recent_photo_FE1931CD-3968-4891-8EE4-596237112CB8.jpg"
+                                alt="Logo NEXORA"
+                                class="w-full h-full object-cover"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <span class="hidden font-display font-extrabold text-sky-400 text-lg">N</span>
+                        </div>
+                        <span data-site="agency_name" class="font-display text-lg font-extrabold tracking-[0.08em] text-white">NE<span class="text-sky-400">X</span>ORA</span>
+                    </div>
+                    <p class="text-sm text-zinc-400 max-w-xs leading-relaxed">
+                        <span data-site="slogan_plain">Créez. Développez. Réussissez.</span> Votre agence web sur mesure pour des sites rapides, modernes et orientés conversion.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-4">Navigation</div>
+                    <ul class="space-y-2.5 text-sm text-zinc-400">
+                        <li><a href="index.html" class="hover:text-white transition-colors">Accueil</a></li>
+                        <li><a href="realisations.html" class="hover:text-white transition-colors">Réalisations</a></li>
+                        <li><a href="offres.html" class="hover:text-white transition-colors">Offres</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="nexora_espace_pro.html" class="hover:text-sky-400 transition-colors">Espace Pro</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-4">Contact direct</div>
+                    <ul class="space-y-2.5 text-sm text-zinc-400">
+                        <li><a data-site="contact_email_link" href="mailto:saddedineoussama8@gmail.com" class="hover:text-sky-400 transition-colors">saddedineoussama8@gmail.com</a></li>
+                        <li><a data-site="contact_phone_link" href="tel:0619345305" class="hover:text-sky-400 transition-colors">06 19 34 53 05</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <span>© 2026 <span data-site="agency_name_plain">NEXORA</span> Web Agency. Tous droits réservés.</span>
+                <span data-site="slogan_plain">Créez. Développez. Réussissez.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPTS (Lucide, Scroll, Menu, Reveal, Tilt, Three.js, Supabase) ==================== -->
+    <script>
+        lucide.createIcons();
+
+        const SUPABASE_URL = 'https://pjpfwyxgvaurwhnxzqmg.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_hRJY2-E3TEGI4hh08IidJA_jTKdgsh9';
+
+        const supabaseClient = window.supabase
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatEur(amount) {
+            return `${new Intl.NumberFormat('fr-FR').format(Number(amount || 0))} €`;
+        }
+
+        function safeHttpUrl(raw) {
+            try {
+                const parsed = new URL(String(raw || '').trim());
+                return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        // Barre de progression au scroll
+        const progressBar = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            progressBar.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
+        });
+
+        // Menu mobile
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const mobileNav = document.getElementById('mobile-nav');
+        mobileToggle.addEventListener('click', () => {
+            mobileNav.classList.toggle('hidden');
+        });
+
+        // Reveal au scroll
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+        // Effet 3D Tilt sur les cartes (réutilisable après chargement dynamique)
+        function bindTiltCards(root = document) {
+            root.querySelectorAll('.tilt-card').forEach((card) => {
+                if (card.dataset.tiltBound === '1') return;
+                card.dataset.tiltBound = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const rotateX = ((y / rect.height) - 0.5) * -8;
+                    const rotateY = ((x / rect.width) - 0.5) * 8;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01,1.01,1.01)`;
+                    card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+                    card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+                });
+            });
+        }
+        bindTiltCards();
+
+        // ==================== SYNCHRONISATION SUPABASE ====================
+        async function loadSiteSettings() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('site_settings')
+                    .select('*')
+                    .eq('id', 1)
+                    .maybeSingle();
+                if (error || !data) return;
+
+                if (data.agency_name) {
+                    const cleanName = data.agency_name.trim();
+                    document.querySelectorAll('[data-site="agency_name"]').forEach((el) => {
+                        if (cleanName.toUpperCase() === 'NEXORA') {
+                            el.innerHTML = 'NE<span class="text-sky-400">X</span>ORA';
+                        } else {
+                            el.textContent = cleanName;
+                        }
+                    });
+                    document.querySelectorAll('[data-site="agency_name_plain"]').forEach((el) => {
+                        el.textContent = cleanName;
+                    });
+                    const sloganPart = data.slogan || 'Créez. Développez. Réussissez.';
+                    document.title = `${cleanName} — Web Agency | ${sloganPart}`;
+                }
+
+                if (data.slogan) {
+                    const cleanSlogan = data.slogan.trim();
+                    const heroEl = document.getElementById('hero-slogan');
+                    if (heroEl) {
+                        const parts = cleanSlogan.split('.').map((p) => p.trim()).filter(Boolean);
+                        if (parts.length >= 2) {
+                            const last = parts.pop();
+                            heroEl.innerHTML = `${escapeHtml(parts.join('. '))}. <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-slate-200">${escapeHtml(last)}.</span>`;
+                        } else {
+                            heroEl.textContent = cleanSlogan;
+                        }
+                    }
+                    document.querySelectorAll('[data-site="slogan_plain"]').forEach((el) => {
+                        el.textContent = cleanSlogan;
+                    });
+                }
+
+                if (data.availability_badge) {
+                    document.querySelectorAll('[data-site="availability_badge"]').forEach((el) => {
+                        el.textContent = data.availability_badge.trim();
+                    });
+                }
+
+                if (data.contact_email) {
+                    const cleanEmail = data.contact_email.trim();
+                    document.querySelectorAll('[data-site="contact_email_link"]').forEach((el) => {
+                        el.href = `mailto:${cleanEmail}`;
+                        const span = el.querySelector('span');
+                        if (span) span.textContent = cleanEmail;
+                        else el.textContent = cleanEmail;
+                    });
+                }
+
+                if (data.contact_phone) {
+                    const cleanPhone = data.contact_phone.trim();
+                    const telHref = cleanPhone.replace(/[^\d+]/g, '');
+                    document.querySelectorAll('[data-site="contact_phone_link"]').forEach((el) => {
+                        el.href = `tel:${telHref}`;
+                        const span = el.querySelector('span');
+                        if (span) span.textContent = cleanPhone;
+                        else el.textContent = cleanPhone;
+                    });
+                }
+            } catch (_) {
+                // Conserve les valeurs par défaut si indisponible
+            }
+        }
+
+        async function loadServices() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('services')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('sort_order', { ascending: true });
+                if (error || !data || !data.length) return;
+
+                const grid = document.getElementById('services-grid');
+                grid.innerHTML = data.map((s) => {
+                    const popular = Boolean(s.is_popular);
+                    const href = `contact.html?offre=${encodeURIComponent(s.slug || '')}`;
+                    return `
+                        <div class="tilt-card rounded-3xl p-8 flex flex-col justify-between ${popular ? 'border-sky-400/50 shadow-xl shadow-sky-900/25' : ''}">
+                            <div class="tilt-glare"></div>
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wider ${popular ? 'text-sky-300' : 'text-zinc-400'}">Formule ${escapeHtml(s.name)}</span>
+                                    ${popular ? '<span class="px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-bold uppercase tracking-wider">Recommandé</span>' : ''}
+                                </div>
+                                <h3 class="font-display text-2xl font-bold text-white mb-1">${escapeHtml(s.name)}</h3>
+                                <div class="font-display text-3xl font-extrabold text-white mb-4">${escapeHtml(formatEur(s.price_eur))}</div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg ${popular ? 'bg-sky-500/20 border-sky-400/35 text-sky-200' : 'bg-sky-500/10 border-sky-400/20 text-sky-300'} border text-xs font-semibold mb-5">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> Livraison : ${escapeHtml(s.delivery_label || 'Sur devis')}
+                                </div>
+                                <p class="text-sm ${popular ? 'text-zinc-200' : 'text-zinc-300'} leading-relaxed mb-8">${escapeHtml(s.short_description || '')}</p>
+                            </div>
+                            <a href="${href}" class="w-full py-3.5 rounded-xl ${popular ? 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 shadow-lg shadow-sky-500/25' : 'bg-white/5 hover:bg-white/10 border border-white/15'} text-white font-semibold text-sm text-center transition-all">
+                                Choisir ${escapeHtml(s.name)}
+                            </a>
+                        </div>
+                    `;
+                }).join('');
+
+                bindTiltCards(grid);
+                lucide.createIcons();
+            } catch (_) {
+                // Conserve les cartes par défaut si indisponible
+            }
+        }
+
+        async function loadGallery() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('gallery')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                if (error || !data || !data.length) return;
+
+                const showcase = document.getElementById('gallery-showcase');
+                const grid = document.getElementById('gallery-grid');
+
+                grid.innerHTML = data.map((g) => {
+                    const imgUrl = safeHttpUrl(g.image_url) || 'https://placehold.co/600x340/070b14/38bdf8?text=NEXORA';
+                    return `
+                        <article class="tilt-card rounded-3xl overflow-hidden flex flex-col">
+                            <div class="tilt-glare"></div>
+                            <div class="aspect-video bg-obsidian-950 border-b border-white/[0.06] overflow-hidden">
+                                <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(g.title || 'Création NEXORA')}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x340/070b14/38bdf8?text=NEXORA'">
+                            </div>
+                            <div class="p-5 flex items-center justify-between gap-3">
+                                <h4 class="font-display text-base font-bold text-white truncate">${escapeHtml(g.title || 'Projet')}</h4>
+                                <span class="px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-[11px] font-medium shrink-0">${escapeHtml(g.category || 'realisation')}</span>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                showcase.classList.remove('hidden');
+                bindTiltCards(grid);
+            } catch (_) {
+                // Garde la section galerie masquée si indisponible
+            }
+        }
+
+        // Scène 3D interactive Three.js au chargement
+        window.addEventListener('load', () => {
+            Promise.allSettled([loadSiteSettings(), loadServices(), loadGallery()]);
+
+            const container = document.getElementById('three-container');
+            if (!container || typeof THREE === 'undefined') return;
+
+            try {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+                camera.position.z = 5;
+
+                const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                container.appendChild(renderer.domElement);
+
+                // Anneau orbital bleu électrique
+                const orbitGeo = new THREE.TorusGeometry(1.75, 0.045, 24, 120);
+                const orbitMat = new THREE.MeshBasicMaterial({ color: 0x00b4ff, transparent: true, opacity: 0.9 });
+                const orbitRing = new THREE.Mesh(orbitGeo, orbitMat);
+                orbitRing.rotation.x = Math.PI * 0.35;
+                orbitRing.rotation.y = -Math.PI * 0.15;
+                scene.add(orbitRing);
+
+                // Icosaèdre filaire argent métallique
+                const icoGeo = new THREE.IcosahedronGeometry(1.2, 1);
+                const icoMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.45 });
+                const icosahedron = new THREE.Mesh(icoGeo, icoMat);
+                scene.add(icosahedron);
+
+                // Noyau interne bleu électrique
+                const torusGeo = new THREE.TorusKnotGeometry(0.6, 0.14, 90, 14);
+                const torusMat = new THREE.MeshBasicMaterial({ color: 0x0077ff, wireframe: true, transparent: true, opacity: 0.65 });
+                const torusKnot = new THREE.Mesh(torusGeo, torusMat);
+                scene.add(torusKnot);
+
+                // Particules flottantes
+                const particlesGeo = new THREE.BufferGeometry();
+                const particleCount = 220;
+                const posArray = new Float32Array(particleCount * 3);
+                for (let i = 0; i < particleCount * 3; i++) {
+                    posArray[i] = (Math.random() - 0.5) * 6.8;
+                }
+                particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                const particlesMat = new THREE.PointsMaterial({ size: 0.032, color: 0x38bdf8, transparent: true, opacity: 0.85 });
+                const particles = new THREE.Points(particlesGeo, particlesMat);
+                scene.add(particles);
+
+                let targetX = 0;
+                let targetY = 0;
+                window.addEventListener('mousemove', (e) => {
+                    targetX = (e.clientX / window.innerWidth - 0.5) * 0.9;
+                    targetY = (e.clientY / window.innerHeight - 0.5) * 0.9;
+                });
+
+                window.addEventListener('resize', () => {
+                    if (!container) return;
+                    const width = container.clientWidth;
+                    const height = container.clientHeight;
+                    camera.aspect = width / height;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(width, height);
+                });
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    orbitRing.rotation.z += 0.008;
+                    icosahedron.rotation.y += 0.0035;
+                    icosahedron.rotation.x += 0.002;
+                    torusKnot.rotation.y -= 0.006;
+                    torusKnot.rotation.z += 0.003;
+                    particles.rotation.y += 0.0012;
+                    icosahedron.rotation.y += (targetX - icosahedron.rotation.y) * 0.02;
+                    icosahedron.rotation.x += (targetY - icosahedron.rotation.x) * 0.02;
+                    renderer.render(scene, camera);
+                }
+                animate();
+            } catch (_) {
+                // Fallback silencieux si WebGL est indisponible
+            }
+        });
+    </script>
+</body>
+</html>

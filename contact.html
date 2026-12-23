@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact &amp; Onboarding — NEXORA Web Agency</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#02040a',
+                            900: '#070b14',
+                            850: '#0c1220',
+                            800: '#131b2e',
+                        },
+                        nexora: {
+                            blue: '#0077ff',
+                            cyan: '#00b4ff',
+                            silver: '#e2e8f0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #02040a;
+            color: #e4e4e7;
+        }
+
+        /* Barre de progression de scroll */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #0077ff, #00b4ff, #e2e8f0);
+            z-index: 60;
+            box-shadow: 0 0 12px rgba(0, 180, 255, 0.7);
+            transition: width 0.08s linear;
+        }
+
+        /* Grille architecturale subtile */
+        .bg-grid {
+            background-size: 56px 56px;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+        }
+
+        /* Lueur d'ambiance alignée sur NEXORA */
+        .hero-glow {
+            background: radial-gradient(circle at 55% 0%, rgba(0, 119, 255, 0.22) 0%, rgba(0, 180, 255, 0.07) 36%, rgba(2, 4, 10, 0) 68%);
+        }
+
+        /* Header sticky glassmorphism */
+        .glass-header {
+            background: rgba(2, 4, 10, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+        }
+
+        /* Surfaces sombres avec bordures fines */
+        .glass-panel {
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.85) 0%, rgba(7, 11, 20, 0.95) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        /* Champs de formulaire cohérents */
+        .nx-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            background-color: #02040a;
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            font-size: 0.875rem;
+            color: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .nx-input::placeholder {
+            color: #71717a;
+        }
+        .nx-input:focus {
+            outline: none;
+            border-color: #00b4ff;
+            box-shadow: 0 0 0 3px rgba(0, 180, 255, 0.16);
+        }
+
+        /* Point vert pulsant */
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .status-dot {
+            animation: pulse-dot 2s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-sky-500 selection:text-white">
+
+    <!-- Barre de progression de scroll -->
+    <div id="scroll-progress"></div>
+
+    <!-- Conteneur de notifications Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- ==================== HEADER STICKY GLASSMORPHISM ==================== -->
+    <header class="fixed top-0 inset-x-0 z-50 glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <!-- Logo NEXORA + Badge Disponible -->
+                <a href="index.html" class="flex items-center gap-3 group shrink-0">
+                    <div class="relative w-11 h-11 rounded-xl bg-black border border-sky-400/25 flex items-center justify-center overflow-hidden shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                        <img
+                            src="GEM_PHOTO_FF302E9F-B3F3-498A-A1AE-E002C2A945F6_L0_001_recent_photo_FE1931CD-3968-4891-8EE4-596237112CB8.jpg"
+                            alt="Logo NEXORA Web Agency"
+                            class="w-full h-full object-cover"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+                        <div class="hidden w-full h-full items-center justify-center bg-[#02040a]">
+                            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo NEXORA">
+                                <defs>
+                                    <linearGradient id="nexBlue" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#00b4ff"/>
+                                        <stop offset="100%" stop-color="#0055ff"/>
+                                    </linearGradient>
+                                    <linearGradient id="nexSilver" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="100%" stop-color="#94a3b8"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M16 48V18L30 34V16H38V48L24 32V48H16Z" fill="url(#nexBlue)"/>
+                                <path d="M16 18L44 48H35L16 27V18Z" fill="url(#nexSilver)"/>
+                                <path d="M40 16H48V48H40V16Z" fill="url(#nexSilver)"/>
+                                <ellipse cx="32" cy="34" rx="26" ry="9" transform="rotate(-28 32 34)" stroke="url(#nexBlue)" stroke-width="2.6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span data-site="agency_name" class="font-display font-extrabold text-white text-base sm:text-lg tracking-[0.08em] leading-none">
+                            NE<span class="text-sky-400">X</span>ORA
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] text-zinc-400 uppercase mt-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span>
+                            <span>Web Agency • <span data-site="availability_badge">Disponible</span></span>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Navigation Desktop -->
+                <nav class="hidden lg:flex items-center gap-7">
+                    <a href="index.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Accueil</a>
+                    <a href="realisations.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Réalisations</a>
+                    <a href="offres.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Offres</a>
+                    <a href="contact.html" class="text-sm font-semibold text-white relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-full after:h-0.5 after:bg-sky-400 after:rounded-full whitespace-nowrap">Contact</a>
+                </nav>
+
+                <!-- Boutons Espace Pro + Retour & Menu Mobile -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <a href="nexora_espace_pro.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/25 text-zinc-100 text-sm font-semibold transition-colors whitespace-nowrap">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
+                        <span>Espace Pro</span>
+                    </a>
+                    <a href="index.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-200 text-sm font-medium transition-colors whitespace-nowrap">
+                        <i data-lucide="arrow-left" class="w-4 h-4 text-sky-400"></i>
+                        <span>Retour accueil</span>
+                    </a>
+                    <button type="button" id="mobile-toggle" aria-label="Ouvrir le menu" class="lg:hidden p-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-200 hover:text-white">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-nav" class="hidden lg:hidden bg-obsidian-900/95 backdrop-blur-xl border-b border-sky-400/15 px-4 pt-3 pb-6 space-y-2">
+            <a href="index.html" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Accueil</a>
+            <a href="realisations.html" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Réalisations</a>
+            <a href="offres.html" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Offres</a>
+            <a href="contact.html" class="block px-4 py-3 rounded-xl text-sm font-semibold text-white bg-sky-500/15 border border-sky-400/25">Contact</a>
+            <div class="pt-2">
+                <a href="nexora_espace_pro.html" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/25 text-zinc-100 text-sm font-semibold transition-colors">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
+                    <span>Espace Pro</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO COMPACT ==================== -->
+    <section class="relative pt-32 pb-12 bg-grid overflow-hidden">
+        <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    Onboarding &amp; Demande de devis
+                </div>
+                <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
+                    Lancez votre projet avec <span data-site="agency_name_plain" class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-slate-200">NEXORA</span>
+                </h1>
+                <p class="text-zinc-400 text-base sm:text-lg leading-relaxed">
+                    Remplissez ce formulaire complet pour transmettre vos besoins directement dans notre Espace Pro et préparer votre hébergement (GitHub &amp; Supabase).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MISE EN PAGE 2 COLONNES ==================== -->
+    <main class="pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- COLONNE GAUCHE : FORMULAIRE COMPLET (8 colonnes) -->
+                <form id="onboarding-form" class="lg:col-span-8 space-y-8" novalidate>
+
+                    <!-- Choix de la formule (chargé dynamiquement depuis Supabase services) -->
+                    <section class="glass-panel rounded-3xl p-6 sm:p-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                            <div>
+                                <span class="text-xs font-bold tracking-[0.18em] text-sky-400 uppercase">Formule</span>
+                                <h2 class="font-display text-2xl font-bold text-white mt-1">Choisissez votre offre</h2>
+                            </div>
+                            <span class="text-xs text-zinc-400">Tarifs doux &amp; transparents</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="offer-cards">
+                            <!-- Secours affiché instantanément avant la réponse Supabase -->
+                            <button type="button" data-offer="essentiel" class="offer-btn text-left p-5 rounded-2xl bg-obsidian-950 border border-white/10 hover:border-sky-400/40 transition-all flex flex-col">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Essentiel</span>
+                                    <span class="font-display text-base font-extrabold text-white">390 €</span>
+                                </div>
+                                <div class="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400 mb-3">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> 2 à 3 jours
+                                </div>
+                                <p class="text-xs text-zinc-400 leading-relaxed">Site vitrine mono-page ou landing page épurée, responsive, rapide et prêt à convertir.</p>
+                            </button>
+
+                            <button type="button" data-offer="professionnel" class="offer-btn is-selected text-left p-5 rounded-2xl bg-sky-500/15 border-2 border-sky-400 shadow-lg shadow-sky-600/15 transition-all flex flex-col">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-bold uppercase tracking-wider">Populaire</span>
+                                    <span class="font-display text-base font-extrabold text-white">690 €</span>
+                                </div>
+                                <div class="font-display text-sm font-bold text-white mb-1">Professionnel</div>
+                                <div class="inline-flex items-center gap-1.5 text-xs font-medium text-sky-300 mb-3">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> 4 à 6 jours
+                                </div>
+                                <p class="text-xs text-zinc-200 leading-relaxed">Site multi-pages complet, design sur mesure, SEO optimisé, animations fluides et accompagnement dédié.</p>
+                            </button>
+
+                            <button type="button" data-offer="ultimate" class="offer-btn text-left p-5 rounded-2xl bg-obsidian-950 border border-white/10 hover:border-sky-400/40 transition-all flex flex-col">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Ultimate</span>
+                                    <span class="font-display text-base font-extrabold text-white">1 190 €</span>
+                                </div>
+                                <div class="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400 mb-3">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> jusqu'à 12 jours
+                                </div>
+                                <p class="text-xs text-zinc-400 leading-relaxed">Expérience sur mesure haut de gamme, visuels/scènes 3D interactifs, fonctionnalités avancées et optimisation maximale.</p>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 1 — Identité & Objectifs du projet -->
+                    <section class="glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
+                        <div>
+                            <span class="text-xs font-bold tracking-[0.18em] text-sky-400 uppercase">Section 1 / 4</span>
+                            <h2 class="font-display text-2xl font-bold text-white mt-1">Identité &amp; Objectifs du projet</h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div class="sm:col-span-2">
+                                <label for="company-name" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Nom de l'entreprise / projet *</label>
+                                <input id="company-name" type="text" required placeholder="Ex. Atelier Horizon" class="nx-input">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="activity-desc" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Activité en 2–3 phrases</label>
+                                <textarea id="activity-desc" rows="3" placeholder="Présentez brièvement votre métier, vos services clés et ce qui vous différencie..." class="nx-input"></textarea>
+                            </div>
+
+                            <div>
+                                <label for="main-goal" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Objectif principal du site</label>
+                                <select id="main-goal" class="nx-input">
+                                    <option value="Présenter l'activité">Présenter l'activité</option>
+                                    <option value="Générer des appels / devis">Générer des appels / devis</option>
+                                    <option value="Vendre un service">Vendre un service</option>
+                                    <option value="Prendre des rendez-vous">Prendre des rendez-vous</option>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="target-audience" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Cible</label>
+                                <select id="target-audience" class="nx-input">
+                                    <option value="Particuliers">Particuliers</option>
+                                    <option value="Professionnels (B2B)">Professionnels (B2B)</option>
+                                    <option value="Les deux">Les deux</option>
+                                </select>
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="geo-zone" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Zone géographique</label>
+                                <input id="geo-zone" type="text" placeholder="Ex. Paris &amp; Île-de-France, France entière, International..." class="nx-input">
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">Pages souhaitées</span>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="page-check accent-sky-400" value="Accueil" checked> Accueil
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="page-check accent-sky-400" value="Services"> Services
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="page-check accent-sky-400" value="Réalisations"> Réalisations
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="page-check accent-sky-400" value="À propos"> À propos
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="page-check accent-sky-400" value="Contact" checked> Contact
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="page-check accent-sky-400" value="FAQ"> FAQ
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="inspiration-links" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Références d'inspiration (1 à 3 liens)</label>
+                            <textarea id="inspiration-links" rows="2" placeholder="Collez ici 1 à 3 liens de sites que vous aimez (ex. https://exemple-1.com, https://exemple-2.com)..." class="nx-input"></textarea>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 2 — Contenus & Identité visuelle -->
+                    <section class="glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
+                        <div>
+                            <span class="text-xs font-bold tracking-[0.18em] text-sky-400 uppercase">Section 2 / 4</span>
+                            <h2 class="font-display text-2xl font-bold text-white mt-1">Contenus &amp; Identité visuelle</h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="logo-status" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Logo &amp; charte graphique</label>
+                                <select id="logo-status" class="nx-input">
+                                    <option value="Oui j'ai un logo SVG/PNG">Oui, j'ai un logo SVG/PNG</option>
+                                    <option value="J'ai besoin d'une aide légère">J'ai besoin d'une aide légère</option>
+                                    <option value="À définir ensemble">À définir ensemble</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="brand-style" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Couleurs / polices souhaitées</label>
+                                <input id="brand-style" type="text" placeholder="Ex. Noir profond, bleu électrique, épuré..." class="nx-input">
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">Textes &amp; visuels</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="content-check accent-sky-400" value="Textes prêts"> Textes prêts
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="content-check accent-sky-400" value="Besoin d'aide rédactionnelle"> Besoin d'aide rédactionnelle
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="content-check accent-sky-400" value="Photos fournies"> Photos fournies
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="checkbox" class="content-check accent-sky-400" value="Visuels libres de droits / générés acceptés"> Visuels libres de droits / générés acceptés
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="public-contacts" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Coordonnées publiques à afficher sur le site</label>
+                            <textarea id="public-contacts" rows="2" placeholder="Email pro, téléphone, adresse, horaires d'ouverture, liens vers vos réseaux sociaux..." class="nx-input"></textarea>
+                        </div>
+
+                        <!-- Mentions légales -->
+                        <div class="pt-4 border-t border-white/[0.08]">
+                            <h3 class="font-display text-sm font-bold text-white mb-4 flex items-center gap-2">
+                                <i data-lucide="scale" class="w-4 h-4 text-sky-400"></i>
+                                Mentions légales (obligatoires en France)
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input id="legal-name" type="text" placeholder="Raison sociale" class="nx-input">
+                                <input id="legal-form" type="text" placeholder="Forme juridique (SAS, Auto-entrepreneur...)" class="nx-input">
+                                <input id="legal-address" type="text" placeholder="Adresse du siège social" class="nx-input sm:col-span-2">
+                                <input id="legal-siret" type="text" placeholder="Numéro SIRET" class="nx-input">
+                                <input id="legal-director" type="text" placeholder="Directeur de publication" class="nx-input">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 3 — Comptes dédiés & Accès techniques (GitHub & Supabase) -->
+                    <section class="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                        <div>
+                            <span class="text-xs font-bold tracking-[0.18em] text-sky-400 uppercase">Section 3 / 4</span>
+                            <h2 class="font-display text-2xl font-bold text-white mt-1">Comptes dédiés &amp; Accès techniques</h2>
+                        </div>
+
+                        <!-- Encadré rassurant -->
+                        <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/25 flex items-start gap-3">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-sky-400 shrink-0 mt-0.5"></i>
+                            <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                                <strong class="text-white">Vous restez 100 % propriétaire de votre infrastructure.</strong> Créer une adresse email dédiée avec vos comptes GitHub et Supabase vous garantit un contrôle total. <strong class="text-sky-200">Ne saisissez aucun mot de passe dans ce formulaire.</strong>
+                            </p>
+                        </div>
+
+                        <!-- Cases de préparation -->
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-2xl bg-obsidian-950 border border-white/10 space-y-3">
+                                <label class="flex items-start gap-3 cursor-pointer">
+                                    <input id="chk-dedicated-email" type="checkbox" class="mt-1 accent-sky-400">
+                                    <span class="text-sm font-medium text-white">J'ai créé une nouvelle adresse email dédiée au site</span>
+                                </label>
+                                <input id="dedicated-email" type="email" placeholder="Ex. contact.monsite@gmail.com" class="nx-input">
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-obsidian-950 border border-white/10 space-y-3">
+                                <label class="flex items-start gap-3 cursor-pointer">
+                                    <input id="chk-github" type="checkbox" class="mt-1 accent-sky-400">
+                                    <span class="text-sm font-medium text-white">J'ai créé un compte GitHub avec cette adresse email (hébergement du code)</span>
+                                </label>
+                                <input id="github-account" type="text" placeholder="Pseudo ou email du compte GitHub" class="nx-input">
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-obsidian-950 border border-white/10 space-y-3">
+                                <label class="flex items-start gap-3 cursor-pointer">
+                                    <input id="chk-supabase" type="checkbox" class="mt-1 accent-sky-400">
+                                    <span class="text-sm font-medium text-white">J'ai créé un compte Supabase avec cette adresse email (base de données / formulaires)</span>
+                                </label>
+                                <input id="supabase-account" type="text" placeholder="Nom du projet ou email du compte Supabase" class="nx-input">
+                            </div>
+                        </div>
+
+                        <!-- Mode de transmission des accès -->
+                        <div>
+                            <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">Mode de transmission des accès</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="flex items-start gap-3 p-4 rounded-2xl bg-obsidian-950 border border-white/10 cursor-pointer hover:border-sky-400/40">
+                                    <input type="radio" name="access-mode" value="Invitation collaborateur (recommandé & sécurisé)" checked class="mt-1 accent-sky-400">
+                                    <span class="text-xs sm:text-sm text-zinc-200"><strong class="text-white block">Invitation collaborateur</strong>Recommandé &amp; sécurisé</span>
+                                </label>
+                                <label class="flex items-start gap-3 p-4 rounded-2xl bg-obsidian-950 border border-white/10 cursor-pointer hover:border-sky-400/40">
+                                    <input type="radio" name="access-mode" value="Identifiants temporaires par canal privé (à changer après livraison)" class="mt-1 accent-sky-400">
+                                    <span class="text-xs sm:text-sm text-zinc-200"><strong class="text-white block">Identifiants temporaires</strong>Canal privé (à changer après livraison)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Nom de domaine -->
+                        <div class="space-y-3">
+                            <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-300">Nom de domaine</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="radio" name="domain-status" value="J'ai déjà un nom de domaine (OVH / Hostinger / autre)" checked class="accent-sky-400">
+                                    J'ai déjà un nom de domaine
+                                </label>
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl bg-obsidian-950 border border-white/10 text-sm text-zinc-200 cursor-pointer hover:border-sky-400/40">
+                                    <input type="radio" name="domain-status" value="Je souhaite en acheter un" class="accent-sky-400">
+                                    Je souhaite en acheter un
+                                </label>
+                            </div>
+                            <input id="domain-name" type="text" placeholder="Nom de domaine souhaité ou existant (ex. mon-entreprise.fr)" class="nx-input">
+                        </div>
+                    </section>
+
+                    <!-- SECTION 4 — Fonctionnalités spécifiques & Coordonnées du demandeur -->
+                    <section class="glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
+                        <div>
+                            <span class="text-xs font-bold tracking-[0.18em] text-sky-400 uppercase">Section 4 / 4</span>
+                            <h2 class="font-display text-2xl font-bold text-white mt-1">Fonctionnalités &amp; Vos coordonnées</h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div class="sm:col-span-2">
+                                <label for="form-fields-need" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Champs souhaités pour les formulaires &amp; email de réception</label>
+                                <input id="form-fields-need" type="text" placeholder="Ex. Nom, email, téléphone, service souhaité -> réception sur contact@..." class="nx-input">
+                            </div>
+                            <div>
+                                <label for="external-booking" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Réservation / Paiement externe</label>
+                                <input id="external-booking" type="text" placeholder="Ex. lien Calendly, lien de paiement..." class="nx-input">
+                            </div>
+                            <div>
+                                <label for="seo-tools" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Suivi &amp; SEO</label>
+                                <input id="seo-tools" type="text" placeholder="Google Search Console, Google Analytics..." class="nx-input">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-white/[0.08]">
+                            <h3 class="font-display text-sm font-bold text-white mb-4">Vos coordonnées directes</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label for="requester-name" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Nom &amp; Prénom *</label>
+                                    <input id="requester-name" type="text" required placeholder="Jean Dupont" class="nx-input">
+                                </div>
+                                <div>
+                                    <label for="requester-email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Email de contact *</label>
+                                    <input id="requester-email" type="email" required placeholder="vous@email.fr" class="nx-input">
+                                </div>
+                                <div>
+                                    <label for="requester-phone" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Téléphone</label>
+                                    <input id="requester-phone" type="tel" placeholder="06 00 00 00 00" class="nx-input">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </form>
+
+                <!-- COLONNE DROITE : RÉCAPITULATIF DYNAMIQUE STICKY (4 colonnes) -->
+                <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+                    <div class="glass-panel rounded-3xl p-6 border-sky-400/25 shadow-2xl shadow-sky-950/30">
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h2 class="font-display text-lg font-bold text-white">Récapitulatif dossier</h2>
+                            <span id="dossier-code" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-mono font-semibold">NX-2026-0000</span>
+                        </div>
+
+                        <!-- Barre de progression -->
+                        <div class="mb-5">
+                            <div class="flex items-center justify-between text-xs mb-2">
+                                <span class="text-zinc-400">Avancement du dossier</span>
+                                <span id="progress-label" class="font-semibold text-sky-300">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-obsidian-950 overflow-hidden border border-sky-400/15">
+                                <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-sky-500 to-blue-600 transition-all duration-300"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-3 text-[11px]">
+                                <div id="status-s1" data-label="Identité" data-done="false" class="flex items-center gap-1.5 text-zinc-500"><i data-lucide="circle" class="w-3 h-3"></i> Identité</div>
+                                <div id="status-s2" data-label="Contenus" data-done="false" class="flex items-center gap-1.5 text-zinc-500"><i data-lucide="circle" class="w-3 h-3"></i> Contenus</div>
+                                <div id="status-s3" data-label="GitHub / Supabase" data-done="false" class="flex items-center gap-1.5 text-zinc-500"><i data-lucide="circle" class="w-3 h-3"></i> GitHub / Supabase</div>
+                                <div id="status-s4" data-label="Coordonnées" data-done="false" class="flex items-center gap-1.5 text-zinc-500"><i data-lucide="circle" class="w-3 h-3"></i> Coordonnées</div>
+                            </div>
+                        </div>
+
+                        <dl class="space-y-3 text-sm py-4 border-y border-white/[0.08]">
+                            <div class="flex items-center justify-between">
+                                <dt class="text-zinc-400">Formule</dt>
+                                <dd id="recap-offer" class="font-semibold text-white">Professionnel</dd>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <dt class="text-zinc-400">Délai estimé</dt>
+                                <dd id="recap-delay" class="font-semibold text-sky-300">4 à 6 jours</dd>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <dt class="text-zinc-400">Budget estimé</dt>
+                                <dd id="recap-price" class="font-display text-xl font-extrabold text-white">690 €</dd>
+                            </div>
+                        </dl>
+
+                        <div id="submit-feedback" class="hidden mt-4 p-3.5 rounded-2xl text-xs leading-relaxed"></div>
+
+                        <div class="mt-5 space-y-3">
+                            <button type="button" id="submit-dossier-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm transition-all shadow-lg shadow-sky-500/25 inline-flex items-center justify-center gap-2 disabled:opacity-60">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span id="submit-btn-text">Envoyer mon dossier</span>
+                            </button>
+                            <a id="mailto-btn" href="mailto:saddedineoussama8@gmail.com" class="w-full py-3 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-sky-400/20 text-zinc-200 font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2">
+                                <i data-lucide="mail" class="w-4 h-4 text-sky-400"></i>
+                                <span>Envoyer aussi par email</span>
+                            </a>
+                            <button type="button" id="copy-btn" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2">
+                                <i data-lucide="copy" class="w-4 h-4 text-sky-400"></i>
+                                <span id="copy-label">Copier le récapitulatif</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Coordonnées directes NEXORA -->
+                    <div class="glass-panel rounded-3xl p-6 space-y-3">
+                        <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">Contact direct <span data-site="agency_name_plain">NEXORA</span></h3>
+                        <a data-site="contact_email_link" href="mailto:saddedineoussama8@gmail.com" class="flex items-center gap-3 p-3 rounded-xl bg-obsidian-950 border border-sky-400/15 hover:border-sky-400/40 text-xs sm:text-sm text-zinc-200 transition-colors">
+                            <i data-lucide="mail" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                            <span class="truncate">saddedineoussama8@gmail.com</span>
+                        </a>
+                        <a data-site="contact_phone_link" href="tel:0619345305" class="flex items-center gap-3 p-3 rounded-xl bg-obsidian-950 border border-sky-400/15 hover:border-sky-400/40 text-sm font-semibold text-white transition-colors">
+                            <i data-lucide="phone" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                            <span>06 19 34 53 05</span>
+                        </a>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ÉPURÉ ==================== -->
+    <footer class="bg-obsidian-900 border-t border-sky-400/10 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/[0.06]">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-black border border-sky-400/25 overflow-hidden flex items-center justify-center">
+                            <img
+                                src="GEM_PHOTO_FF302E9F-B3F3-498A-A1AE-E002C2A945F6_L0_001_recent_photo_FE1931CD-3968-4891-8EE4-596237112CB8.jpg"
+                                alt="Logo NEXORA"
+                                class="w-full h-full object-cover"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <span class="hidden font-display font-extrabold text-sky-400 text-lg">N</span>
+                        </div>
+                        <span data-site="agency_name" class="font-display text-lg font-extrabold tracking-[0.08em] text-white">NE<span class="text-sky-400">X</span>ORA</span>
+                    </div>
+                    <p data-site="slogan_plain" class="text-sm text-zinc-400 max-w-xs leading-relaxed">
+                        Créez. Développez. Réussissez.
+                    </p>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-4">Navigation</div>
+                    <ul class="space-y-2.5 text-sm text-zinc-400">
+                        <li><a href="index.html" class="hover:text-white transition-colors">Accueil</a></li>
+                        <li><a href="realisations.html" class="hover:text-white transition-colors">Réalisations</a></li>
+                        <li><a href="offres.html" class="hover:text-white transition-colors">Offres</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="nexora_espace_pro.html" class="hover:text-sky-400 transition-colors">Espace Pro</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-4">Contact direct</div>
+                    <ul class="space-y-2.5 text-sm text-zinc-400">
+                        <li><a data-site="contact_email_link" href="mailto:saddedineoussama8@gmail.com" class="hover:text-sky-400 transition-colors">saddedineoussama8@gmail.com</a></li>
+                        <li><a data-site="contact_phone_link" href="tel:0619345305" class="hover:text-sky-400 transition-colors">06 19 34 53 05</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <span>© 2026 <span data-site="agency_name_plain">NEXORA</span> Web Agency. Tous droits réservés.</span>
+                <span data-site="slogan_plain">Créez. Développez. Réussissez.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPT DYNAMIQUE & SUPABASE ==================== -->
+    <script>
+        lucide.createIcons();
+
+        const SUPABASE_URL = 'https://pjpfwyxgvaurwhnxzqmg.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_hRJY2-E3TEGI4hh08IidJA_jTKdgsh9';
+
+        const supabaseClient = window.supabase
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        let activeContactEmail = 'saddedineoussama8@gmail.com';
+        let dossierNumber = generateDossierRef();
+        let selectedOfferKey = 'professionnel';
+
+        // Offres de secours (remplacées dès que Supabase répond)
+        let OFFERS = {
+            essentiel: {
+                slug: 'essentiel',
+                name: 'Essentiel',
+                priceEur: 390,
+                price: '390 €',
+                delay: '2 à 3 jours',
+                desc: 'Site vitrine mono-page ou landing page épurée, responsive, rapide et prêt à convertir.',
+                isPopular: false,
+            },
+            professionnel: {
+                slug: 'professionnel',
+                name: 'Professionnel',
+                priceEur: 690,
+                price: '690 €',
+                delay: '4 à 6 jours',
+                desc: 'Site multi-pages complet, design sur mesure, SEO optimisé, animations fluides et accompagnement dédié.',
+                isPopular: true,
+            },
+            ultimate: {
+                slug: 'ultimate',
+                name: 'Ultimate',
+                priceEur: 1190,
+                price: '1 190 €',
+                delay: "jusqu'à 12 jours",
+                desc: 'Expérience sur mesure haut de gamme, visuels/scènes 3D interactifs, fonctionnalités avancées et optimisation maximale.',
+                isPopular: false,
+            },
+        };
+
+        // Barre de progression au scroll
+        const progressBarTop = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            progressBarTop.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
+        });
+
+        // Menu mobile
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const mobileNav = document.getElementById('mobile-nav');
+        mobileToggle.addEventListener('click', () => mobileNav.classList.toggle('hidden'));
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatEur(amount) {
+            return `${new Intl.NumberFormat('fr-FR').format(Number(amount || 0))} €`;
+        }
+
+        function safeHttpUrl(raw) {
+            try {
+                const parsed = new URL(String(raw || '').trim());
+                return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function extractFirstHttpUrl(raw) {
+            const match = String(raw || '').match(/https?:\/\/[^\s,;]+/i);
+            return match ? (safeHttpUrl(match[0]) || null) : null;
+        }
+
+        function generateDossierRef() {
+            return `NX-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-400/40 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-400/40 text-rose-200',
+                info: 'bg-obsidian-900/95 border-sky-400/40 text-sky-100',
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-xl transition-opacity duration-200 ${styles[type] || styles.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 250);
+            }, 3500);
+        }
+
+        // Sélection d'offre initiale depuis l'URL (?offre=essentiel)
+        const requestedSlug = new URLSearchParams(window.location.search).get('offre');
+        if (requestedSlug && OFFERS[requestedSlug]) {
+            selectedOfferKey = requestedSlug;
+        }
+
+        document.getElementById('dossier-code').textContent = dossierNumber;
+
+        const offerCardsWrap = document.getElementById('offer-cards');
+        const recapOffer = document.getElementById('recap-offer');
+        const recapPrice = document.getElementById('recap-price');
+        const recapDelay = document.getElementById('recap-delay');
+        const mailtoBtn = document.getElementById('mailto-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressLabel = document.getElementById('progress-label');
+        const submitBtn = document.getElementById('submit-dossier-btn');
+        const submitBtnText = document.getElementById('submit-btn-text');
+        const feedbackEl = document.getElementById('submit-feedback');
+
+        function val(id) {
+            const el = document.getElementById(id);
+            return el ? el.value.trim() : '';
+        }
+
+        function getCheckedValues(selector) {
+            return Array.from(document.querySelectorAll(`${selector}:checked`)).map((el) => el.value);
+        }
+
+        function getRadioValue(name) {
+            const el = document.querySelector(`input[name="${name}"]:checked`);
+            return el ? el.value : '';
+        }
+
+        function updateSectionBadge(id, done) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const prevDone = el.dataset.done === 'true';
+            if (prevDone === done) return;
+            el.dataset.done = String(done);
+            const label = el.dataset.label || el.textContent.trim();
+            el.className = done
+                ? 'flex items-center gap-1.5 text-emerald-400 font-medium'
+                : 'flex items-center gap-1.5 text-zinc-500';
+            el.innerHTML = `<i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-3 h-3"></i> ${escapeHtml(label)}`;
+            lucide.createIcons();
+        }
+
+        function renderOfferCards() {
+            const items = Object.values(OFFERS);
+            if (!items.length) return;
+            if (!OFFERS[selectedOfferKey]) {
+                const popular = items.find((item) => item.isPopular);
+                selectedOfferKey = popular ? popular.slug : items[0].slug;
+            }
+
+            offerCardsWrap.innerHTML = items.map((offer) => {
+                const isSelected = offer.slug === selectedOfferKey;
+                const cardClass = isSelected
+                    ? 'offer-btn is-selected text-left p-5 rounded-2xl bg-sky-500/15 border-2 border-sky-400 shadow-lg shadow-sky-600/15 transition-all flex flex-col'
+                    : 'offer-btn text-left p-5 rounded-2xl bg-obsidian-950 border border-white/10 hover:border-sky-400/40 transition-all flex flex-col';
+                return `
+                    <button type="button" data-offer="${escapeHtml(offer.slug)}" class="${cardClass}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            ${offer.isPopular
+                                ? '<span class="px-2 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-bold uppercase tracking-wider">Populaire</span>'
+                                : `<span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">${escapeHtml(offer.name)}</span>`}
+                            <span class="font-display text-base font-extrabold text-white">${escapeHtml(offer.price)}</span>
+                        </div>
+                        ${offer.isPopular ? `<div class="font-display text-sm font-bold text-white mb-1">${escapeHtml(offer.name)}</div>` : ''}
+                        <div class="inline-flex items-center gap-1.5 text-xs font-medium ${isSelected ? 'text-sky-300' : 'text-sky-400'} mb-3">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${escapeHtml(offer.delay)}
+                        </div>
+                        <p class="text-xs ${isSelected ? 'text-zinc-200' : 'text-zinc-400'} leading-relaxed">${escapeHtml(offer.desc)}</p>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function buildSummary() {
+            const offer = OFFERS[selectedOfferKey] || Object.values(OFFERS)[0];
+            const pages = getCheckedValues('.page-check').join(', ') || 'Non précisé';
+            const contents = getCheckedValues('.content-check').join(', ') || 'Non précisé';
+
+            return [
+                `=== DOSSIER ${dossierNumber} — NEXORA WEB AGENCY ===`,
+                `Formule : ${offer.name} (${offer.price} — délai : ${offer.delay})`,
+                '',
+                '--- 1. IDENTITÉ & OBJECTIFS ---',
+                `Entreprise / Projet : ${val('company-name') || 'Non renseigné'}`,
+                `Activité : ${val('activity-desc') || 'Non renseignée'}`,
+                `Objectif principal : ${val('main-goal')}`,
+                `Cible : ${val('target-audience')} | Zone : ${val('geo-zone') || 'Non précisée'}`,
+                `Pages souhaitées : ${pages}`,
+                `Références d'inspiration : ${val('inspiration-links') || 'Aucune'}`,
+                '',
+                '--- 2. CONTENUS & IDENTITÉ VISUELLE ---',
+                `Logo & charte : ${val('logo-status')}`,
+                `Couleurs / polices : ${val('brand-style') || 'Non précisées'}`,
+                `Textes & visuels : ${contents}`,
+                `Coordonnées publiques : ${val('public-contacts') || 'Non renseignées'}`,
+                `Mentions légales : ${val('legal-name') || '-'} | ${val('legal-form') || '-'} | ${val('legal-address') || '-'} | SIRET: ${val('legal-siret') || '-'} | Dir.: ${val('legal-director') || '-'}`,
+                '',
+                '--- 3. COMPTES DÉDIÉS (GITHUB & SUPABASE) ---',
+                `Email dédié créé : ${document.getElementById('chk-dedicated-email').checked ? 'Oui' : 'Pas encore'} (${val('dedicated-email') || '-'})`,
+                `Compte GitHub : ${document.getElementById('chk-github').checked ? 'Oui' : 'Pas encore'} (${val('github-account') || '-'})`,
+                `Compte Supabase : ${document.getElementById('chk-supabase').checked ? 'Oui' : 'Pas encore'} (${val('supabase-account') || '-'})`,
+                `Transmission des accès : ${getRadioValue('access-mode')}`,
+                `Nom de domaine : ${getRadioValue('domain-status')} (${val('domain-name') || '-'})`,
+                '',
+                '--- 4. FONCTIONNALITÉS & COORDONNÉES ---',
+                `Formulaires & email de réception : ${val('form-fields-need') || '-'}`,
+                `Réservation / Paiement externe : ${val('external-booking') || '-'}`,
+                `Suivi & SEO : ${val('seo-tools') || '-'}`,
+                `Demandeur : ${val('requester-name') || '-'} | ${val('requester-email') || '-'} | ${val('requester-phone') || '-'}`,
+            ].join('\n');
+        }
+
+        function updateUI() {
+            const offer = OFFERS[selectedOfferKey] || Object.values(OFFERS)[0];
+            recapOffer.textContent = offer.name;
+            recapPrice.textContent = offer.price;
+            recapDelay.textContent = offer.delay;
+
+            const s1 = Boolean(val('company-name') && (val('activity-desc') || val('geo-zone')));
+            const s2 = Boolean(val('brand-style') || val('public-contacts') || val('legal-name') || getCheckedValues('.content-check').length);
+            const s3 = Boolean(document.getElementById('chk-dedicated-email').checked || val('dedicated-email') || val('github-account') || val('supabase-account') || val('domain-name'));
+            const s4 = Boolean(val('requester-name') && val('requester-email'));
+
+            const completedCount = [s1, s2, s3, s4].filter(Boolean).length;
+            const pct = completedCount * 25;
+            progressBar.style.width = `${pct}%`;
+            progressLabel.textContent = `${pct}%`;
+
+            updateSectionBadge('status-s1', s1);
+            updateSectionBadge('status-s2', s2);
+            updateSectionBadge('status-s3', s3);
+            updateSectionBadge('status-s4', s4);
+
+            const subject = encodeURIComponent(`Dossier ${dossierNumber} — Offre ${offer.name} (${val('company-name') || 'Nouveau projet'})`);
+            const body = encodeURIComponent(buildSummary());
+            mailtoBtn.href = `mailto:${encodeURIComponent(activeContactEmail)}?subject=${subject}&body=${body}`;
+        }
+
+        // Délégation de clic sur les cartes d'offres
+        offerCardsWrap.addEventListener('click', (e) => {
+            const btn = e.target.closest('.offer-btn');
+            if (!btn) return;
+            const slug = btn.dataset.offer;
+            if (!OFFERS[slug]) return;
+            selectedOfferKey = slug;
+            renderOfferCards();
+            updateUI();
+        });
+
+        // Mise à jour en temps réel
+        const onboardingForm = document.getElementById('onboarding-form');
+        onboardingForm.addEventListener('input', updateUI);
+        onboardingForm.addEventListener('change', updateUI);
+        onboardingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleDossierSubmit();
+        });
+
+        function showFeedback(type, htmlContent) {
+            const cls = type === 'success'
+                ? 'mt-4 p-3.5 rounded-2xl text-xs leading-relaxed bg-emerald-950/70 border border-emerald-400/35 text-emerald-200'
+                : 'mt-4 p-3.5 rounded-2xl text-xs leading-relaxed bg-rose-950/70 border border-rose-500/35 text-rose-200';
+            feedbackEl.className = cls;
+            feedbackEl.innerHTML = htmlContent;
+        }
+
+        async function handleDossierSubmit() {
+            const company = val('company-name');
+            const name = val('requester-name');
+            const email = val('requester-email');
+            const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+            if (!company) {
+                document.getElementById('company-name').focus();
+                showFeedback('error', 'Indique le nom de ton entreprise ou projet (section 1).');
+                showToast('Nom du projet requis.', 'error');
+                return;
+            }
+            if (!name) {
+                document.getElementById('requester-name').focus();
+                showFeedback('error', 'Indique ton nom et prénom (section 4).');
+                showToast('Nom et prénom requis.', 'error');
+                return;
+            }
+            if (!email || !emailValid) {
+                document.getElementById('requester-email').focus();
+                showFeedback('error', 'Saisis une adresse e-mail de contact valide (section 4).');
+                showToast('Adresse e-mail invalide.', 'error');
+                return;
+            }
+
+            if (!supabaseClient) {
+                showFeedback('error', 'Connexion serveur indisponible. Utilise le bouton « Envoyer aussi par email » ci-dessous.');
+                return;
+            }
+
+            const offer = OFFERS[selectedOfferKey] || Object.values(OFFERS)[0];
+            submitBtn.disabled = true;
+            submitBtnText.textContent = 'Envoi en cours...';
+
+            try {
+                const payload = {
+                    dossier_ref: dossierNumber,
+                    client_name: name,
+                    client_email: email,
+                    client_phone: val('requester-phone') || null,
+                    company_name: company,
+                    formula_slug: offer.slug,
+                    estimated_price: Number(offer.priceEur || 0),
+                    brief_summary: buildSummary(),
+                    inspiration_url: extractFirstHttpUrl(val('inspiration-links')),
+                    status: 'nouveau',
+                };
+
+                // Pas de .select() après .insert() : la lecture de messages est réservée aux admins via RLS
+                const { error } = await supabaseClient.from('messages').insert(payload);
+                if (error) throw error;
+
+                submitBtnText.textContent = 'Dossier transmis';
+                showToast(`Dossier ${dossierNumber} envoyé !`, 'success');
+                showFeedback(
+                    'success',
+                    `<strong class="text-white block mb-1">Dossier ${escapeHtml(dossierNumber)} enregistré !</strong>
+                    Merci, votre demande a bien été transmise à notre équipe.
+                    <button type="button" id="new-dossier-btn" class="mt-2.5 block underline font-semibold text-emerald-100 hover:text-white">Préparer un nouveau dossier</button>`
+                );
+
+                const newBtn = document.getElementById('new-dossier-btn');
+                if (newBtn) {
+                    newBtn.addEventListener('click', () => {
+                        onboardingForm.reset();
+                        dossierNumber = generateDossierRef();
+                        document.getElementById('dossier-code').textContent = dossierNumber;
+                        feedbackEl.className = 'hidden';
+                        submitBtn.disabled = false;
+                        submitBtnText.textContent = 'Envoyer mon dossier';
+                        updateUI();
+                    });
+                }
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtnText.textContent = 'Envoyer mon dossier';
+                showToast('Échec de l’envoi direct.', 'error');
+                showFeedback(
+                    'error',
+                    `Impossible d’enregistrer le dossier pour le moment (${escapeHtml(err.message || 'erreur réseau')}). Utilise « Envoyer aussi par email » ou « Copier le récapitulatif » ci-dessous.`
+                );
+            }
+        }
+
+        submitBtn.addEventListener('click', handleDossierSubmit);
+
+        // Copie du récapitulatif (Clipboard API avec secours execCommand)
+        const copyBtn = document.getElementById('copy-btn');
+        const copyLabel = document.getElementById('copy-label');
+        copyBtn.addEventListener('click', async () => {
+            const text = buildSummary();
+            let copied = false;
+            if (navigator.clipboard?.writeText) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                } catch (_) {
+                    copied = false;
+                }
+            }
+            if (!copied) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    copied = document.execCommand('copy');
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            }
+            if (copied) {
+                copyLabel.textContent = 'Copié !';
+                showToast('Récapitulatif copié.', 'success');
+                setTimeout(() => { copyLabel.textContent = 'Copier le récapitulatif'; }, 2000);
+            }
+        });
+
+        // Chargement dynamique depuis Supabase (site_settings & services)
+        async function loadSiteSettings() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('site_settings')
+                    .select('*')
+                    .eq('id', 1)
+                    .maybeSingle();
+                if (error || !data) return;
+
+                if (data.agency_name) {
+                    const cleanName = data.agency_name.trim();
+                    document.querySelectorAll('[data-site="agency_name"]').forEach((el) => {
+                        if (cleanName.toUpperCase() === 'NEXORA') {
+                            el.innerHTML = 'NE<span class="text-sky-400">X</span>ORA';
+                        } else {
+                            el.textContent = cleanName;
+                        }
+                    });
+                    document.querySelectorAll('[data-site="agency_name_plain"]').forEach((el) => {
+                        el.textContent = cleanName;
+                    });
+                    document.title = `Contact & Onboarding — ${cleanName} Web Agency`;
+                }
+
+                if (data.slogan) {
+                    document.querySelectorAll('[data-site="slogan_plain"]').forEach((el) => {
+                        el.textContent = data.slogan;
+                    });
+                }
+
+                if (data.availability_badge) {
+                    document.querySelectorAll('[data-site="availability_badge"]').forEach((el) => {
+                        el.textContent = data.availability_badge;
+                    });
+                }
+
+                if (data.contact_email) {
+                    activeContactEmail = data.contact_email.trim();
+                    document.querySelectorAll('[data-site="contact_email_link"]').forEach((el) => {
+                        el.href = `mailto:${activeContactEmail}`;
+                        const span = el.querySelector('span');
+                        if (span) span.textContent = activeContactEmail;
+                        else el.textContent = activeContactEmail;
+                    });
+                    updateUI();
+                }
+
+                if (data.contact_phone) {
+                    const cleanPhone = data.contact_phone.trim();
+                    const telHref = cleanPhone.replace(/[^\d+]/g, '');
+                    document.querySelectorAll('[data-site="contact_phone_link"]').forEach((el) => {
+                        el.href = `tel:${telHref}`;
+                        const span = el.querySelector('span');
+                        if (span) span.textContent = cleanPhone;
+                        else el.textContent = cleanPhone;
+                    });
+                }
+            } catch (_) {
+                // Conserve les valeurs par défaut si indisponible
+            }
+        }
+
+        async function loadServices() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('services')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('sort_order', { ascending: true });
+                if (error || !data || !data.length) return;
+
+                const mapped = {};
+                data.forEach((s) => {
+                    if (!s.slug) return;
+                    mapped[s.slug] = {
+                        slug: s.slug,
+                        name: s.name || s.slug,
+                        priceEur: Number(s.price_eur || 0),
+                        price: formatEur(s.price_eur),
+                        delay: s.delivery_label || 'Sur devis',
+                        desc: s.short_description || '',
+                        isPopular: Boolean(s.is_popular),
+                    };
+                });
+
+                if (Object.keys(mapped).length) {
+                    OFFERS = mapped;
+                    if (requestedSlug && OFFERS[requestedSlug]) {
+                        selectedOfferKey = requestedSlug;
+                    } else if (!OFFERS[selectedOfferKey]) {
+                        const popular = Object.values(OFFERS).find((item) => item.isPopular);
+                        selectedOfferKey = popular ? popular.slug : Object.values(OFFERS)[0].slug;
+                    }
+                    renderOfferCards();
+                    updateUI();
+                }
+            } catch (_) {
+                // Conserve les offres de secours si indisponible
+            }
+        }
+
+        renderOfferCards();
+        updateUI();
+        Promise.allSettled([loadSiteSettings(), loadServices()]);
+    </script>
+</body>
+</html>
