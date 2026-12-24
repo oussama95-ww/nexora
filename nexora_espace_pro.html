@@ -9,8 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=2">
-    <link rel="shortcut icon" type="image/png" href="/favicon.png?v=2">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -241,7 +240,7 @@
                     <a href="realisations.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Réalisations</a>
                     <a href="offres.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Offres</a>
                     <a href="contact.html" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Contact</a>
-                    <span class="text-sm font-semibold text-white relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-full after:h-0.5 after:bg-sky-400 after:rounded-full whitespace-nowrap">Admin</span>
+                    <a href="nexora_espace_pro.html" class="text-sm font-semibold text-white relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-full after:h-0.5 after:bg-sky-400 after:rounded-full whitespace-nowrap">Admin</a>
                 </nav>
 
                 <!-- Actions -->
@@ -267,7 +266,7 @@
             <a href="realisations.html" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Réalisations</a>
             <a href="offres.html" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Offres</a>
             <a href="contact.html" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Contact</a>
-            <span class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-sky-500/15 border border-sky-400/25">Espace Pro Admin</span>
+            <a href="nexora_espace_pro.html" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-sky-500/15 border border-sky-400/25">Espace Pro Admin</a>
         </div>
     </header>
 
@@ -576,6 +575,31 @@
                     </div>
                 </div>
 
+                <div class="pt-4 border-t border-white/[0.06] space-y-4">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-white">Réseaux sociaux</h3>
+                        <p class="text-xs text-zinc-400">Synchronisés avec le footer de l'Espace Pro (et Supabase si les colonnes existent).</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="set-instagram" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Instagram</label>
+                            <input id="set-instagram" type="url" class="nx-input" placeholder="https://instagram.com/nexora_agency">
+                        </div>
+                        <div>
+                            <label for="set-linkedin" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">LinkedIn</label>
+                            <input id="set-linkedin" type="url" class="nx-input" placeholder="https://linkedin.com/company/nexora">
+                        </div>
+                        <div>
+                            <label for="set-tiktok" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">TikTok</label>
+                            <input id="set-tiktok" type="url" class="nx-input" placeholder="https://tiktok.com/@nexora_agency">
+                        </div>
+                        <div>
+                            <label for="set-x" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">X (Twitter)</label>
+                            <input id="set-x" type="url" class="nx-input" placeholder="https://x.com/nexora_agency">
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit" id="set-save-btn" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 inline-flex items-center gap-2 disabled:opacity-60 transition-all">
                         <i data-lucide="save" class="w-4 h-4"></i>
@@ -589,7 +613,7 @@
     <!-- ==================== FOOTER ÉPURÉ NEXORA ==================== -->
     <footer class="relative z-10 bg-obsidian-900 border-t border-sky-400/10 py-10 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-5 text-xs text-zinc-500">
                 <div class="flex items-center gap-3">
                     <span class="font-display text-sm font-extrabold tracking-[0.08em] text-white">NE<span class="text-sky-400">X</span>ORA</span>
                     <span>• Espace Pro Admin</span>
@@ -599,8 +623,26 @@
                     <a href="realisations.html" class="hover:text-white transition-colors">Réalisations</a>
                     <a href="offres.html" class="hover:text-white transition-colors">Offres</a>
                     <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
+                    <a href="nexora_espace_pro.html" class="hover:text-sky-400 transition-colors">Espace Pro</a>
                 </nav>
-                <span>© 2026 NEXORA Web Agency. Créez. Développez. Réussissez.</span>
+                <div class="flex items-center gap-2.5 text-zinc-400" aria-label="Réseaux sociaux NEXORA">
+                    <a data-social="instagram" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="p-2 rounded-lg bg-obsidian-950 border border-white/10 hover:border-sky-400/40 hover:text-sky-400 transition-colors">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                    </a>
+                    <a data-social="linkedin" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="p-2 rounded-lg bg-obsidian-950 border border-white/10 hover:border-sky-400/40 hover:text-sky-400 transition-colors">
+                        <i data-lucide="linkedin" class="w-4 h-4"></i>
+                    </a>
+                    <a data-social="tiktok" href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="p-2 rounded-lg bg-obsidian-950 border border-white/10 hover:border-sky-400/40 hover:text-sky-400 transition-colors">
+                        <i data-lucide="music-2" class="w-4 h-4"></i>
+                    </a>
+                    <a data-social="x" href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" class="p-2 rounded-lg bg-obsidian-950 border border-white/10 hover:border-sky-400/40 hover:text-sky-400 transition-colors">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-6 pt-5 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+                <span>© 2026 NEXORA Web Agency. Tous droits réservés.</span>
+                <span>Créez. Développez. Réussissez.</span>
             </div>
         </div>
     </footer>
@@ -615,7 +657,15 @@
 
         const STORAGE_URL_KEY = 'nexora_admin_supabase_url_v1';
         const STORAGE_KEY_KEY = 'nexora_admin_supabase_key_v1';
+        const STORAGE_SOCIAL_KEY = 'nexora_admin_social_links_v1';
         const MEDIA_BUCKET = 'nexora-media';
+
+        const DEFAULT_SOCIAL_LINKS = {
+            instagram: 'https://instagram.com',
+            linkedin: 'https://linkedin.com',
+            tiktok: 'https://tiktok.com',
+            x: 'https://x.com',
+        };
 
         let supabaseClient = null;
         let authSubscription = null;
@@ -669,6 +719,30 @@
             } catch (_) {
                 return '';
             }
+        }
+
+        function getStoredSocialLinks() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_SOCIAL_KEY) || '{}');
+                return {
+                    instagram: safeHttpUrl(raw.instagram) || DEFAULT_SOCIAL_LINKS.instagram,
+                    linkedin: safeHttpUrl(raw.linkedin) || DEFAULT_SOCIAL_LINKS.linkedin,
+                    tiktok: safeHttpUrl(raw.tiktok) || DEFAULT_SOCIAL_LINKS.tiktok,
+                    x: safeHttpUrl(raw.x) || DEFAULT_SOCIAL_LINKS.x,
+                };
+            } catch (_) {
+                return { ...DEFAULT_SOCIAL_LINKS };
+            }
+        }
+
+        function applySocialLinks(links) {
+            const merged = { ...DEFAULT_SOCIAL_LINKS, ...(links || {}) };
+            Object.entries(merged).forEach(([key, url]) => {
+                const safe = safeHttpUrl(url) || DEFAULT_SOCIAL_LINKS[key];
+                document.querySelectorAll(`[data-social="${key}"]`).forEach((el) => {
+                    el.href = safe;
+                });
+            });
         }
 
         function showToast(message, type = 'info') {
@@ -1221,6 +1295,13 @@
 
         // ==================== ONGLET 4 : PARAMÈTRES ====================
         async function loadSettings() {
+            const localSocial = getStoredSocialLinks();
+            document.getElementById('set-instagram').value = localSocial.instagram;
+            document.getElementById('set-linkedin').value = localSocial.linkedin;
+            document.getElementById('set-tiktok').value = localSocial.tiktok;
+            document.getElementById('set-x').value = localSocial.x;
+            applySocialLinks(localSocial);
+
             const { data, error } = await supabaseClient
                 .from('site_settings')
                 .select('*')
@@ -1235,6 +1316,18 @@
             document.getElementById('set-email').value = data.contact_email || '';
             document.getElementById('set-phone').value = data.contact_phone || '';
             document.getElementById('set-availability').value = data.availability_badge || '';
+
+            const mergedSocial = {
+                instagram: safeHttpUrl(data.instagram_url) || localSocial.instagram,
+                linkedin: safeHttpUrl(data.linkedin_url) || localSocial.linkedin,
+                tiktok: safeHttpUrl(data.tiktok_url) || localSocial.tiktok,
+                x: safeHttpUrl(data.x_url) || localSocial.x,
+            };
+            document.getElementById('set-instagram').value = mergedSocial.instagram;
+            document.getElementById('set-linkedin').value = mergedSocial.linkedin;
+            document.getElementById('set-tiktok').value = mergedSocial.tiktok;
+            document.getElementById('set-x').value = mergedSocial.x;
+            applySocialLinks(mergedSocial);
         }
 
         document.getElementById('settings-form').addEventListener('submit', async (e) => {
@@ -1242,7 +1335,16 @@
             const btn = document.getElementById('set-save-btn');
             btn.disabled = true;
             try {
-                const payload = {
+                const socialPayload = {
+                    instagram: safeHttpUrl(document.getElementById('set-instagram').value) || DEFAULT_SOCIAL_LINKS.instagram,
+                    linkedin: safeHttpUrl(document.getElementById('set-linkedin').value) || DEFAULT_SOCIAL_LINKS.linkedin,
+                    tiktok: safeHttpUrl(document.getElementById('set-tiktok').value) || DEFAULT_SOCIAL_LINKS.tiktok,
+                    x: safeHttpUrl(document.getElementById('set-x').value) || DEFAULT_SOCIAL_LINKS.x,
+                };
+                localStorage.setItem(STORAGE_SOCIAL_KEY, JSON.stringify(socialPayload));
+                applySocialLinks(socialPayload);
+
+                const basePayload = {
                     id: 1,
                     agency_name: document.getElementById('set-name').value.trim() || 'NEXORA',
                     slogan: document.getElementById('set-slogan').value.trim(),
@@ -1251,9 +1353,23 @@
                     availability_badge: document.getElementById('set-availability').value.trim(),
                     updated_at: new Date().toISOString(),
                 };
-                const { error } = await supabaseClient.from('site_settings').upsert(payload, { onConflict: 'id' });
-                if (error) throw error;
-                showToast('Paramètres sauvegardés.', 'success');
+
+                const fullPayload = {
+                    ...basePayload,
+                    instagram_url: socialPayload.instagram,
+                    linkedin_url: socialPayload.linkedin,
+                    tiktok_url: socialPayload.tiktok,
+                    x_url: socialPayload.x,
+                };
+
+                const { error } = await supabaseClient.from('site_settings').upsert(fullPayload, { onConflict: 'id' });
+                if (error) {
+                    const { error: fallbackErr } = await supabaseClient.from('site_settings').upsert(basePayload, { onConflict: 'id' });
+                    if (fallbackErr) throw fallbackErr;
+                    showToast('Paramètres sauvegardés (réseaux en local).', 'info');
+                } else {
+                    showToast('Paramètres sauvegardés.', 'success');
+                }
             } catch (err) {
                 showToast(err.message || 'Erreur lors de la sauvegarde.', 'error');
             } finally {
@@ -1354,6 +1470,7 @@
         })();
 
         window.addEventListener('load', async () => {
+            applySocialLinks(getStoredSocialLinks());
             initSupabaseClient();
             await checkAuthAndLoad();
         });
