@@ -123,7 +123,7 @@ article:hover .h-44{transform:perspective(900px) rotateX(5deg) translateY(-6px) 
     <div id="scroll-progress"></div>
 
     <!-- Conteneur de notifications Toast -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+    <div id="toast-container" style="bottom:96px" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
     <!-- ==================== HEADER STICKY GLASSMORPHISM ==================== -->
     <header class="fixed top-0 inset-x-0 z-50 glass-header">
@@ -1205,5 +1205,7 @@ const n=Math.min(90,Math.max(18,Math.round(innerWidth*innerHeight/22000))),cols=
 for(let i=0;i<n;i++){const s=document.createElement('span'),a=R(0,6.283),d=R(120,320),t=R(20,45);s.textContent=L[i%L.length];
 s.style.cssText=`left:${(i%cols+R(-.3,.8))/cols*100}%;top:${(Math.floor(i/cols)+R(0,1))/rows*100}%;font-size:${R(10,15)}px;rotate:${R(-30,30)}deg;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-duration:${t}s;animation-delay:${-R(0,t)}s`;c.append(s)}})();
 </script>
+<!-- Chatbot RagmyAI -->
+<script defer data-page-id="c10daa63-b470-4b9c-9e9e-d65b4b5d3099" src="https://chat.ragmyai.com/chat-widget.min.js" button-background-color="#0077ff" widget-height="min(600px, calc(100vh - 112px))"></script>
 </body>
 </html>
