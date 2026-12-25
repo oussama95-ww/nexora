@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réalisations &amp; Équipe — NEXORA Web Agency</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#02040a',
+                            900: '#070b14',
+                            850: '#0c1220',
+                            800: '#131b2e',
+                        },
+                        nexora: {
+                            blue: '#0077ff',
+                            cyan: '#00b4ff',
+                            silver: '#e2e8f0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #02040a;
+            color: #e4e4e7;
+        }
+
+        /* Barre de progression de scroll */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #0077ff, #00b4ff, #e2e8f0);
+            z-index: 60;
+            box-shadow: 0 0 12px rgba(0, 180, 255, 0.7);
+            transition: width 0.08s linear;
+        }
+
+        /* Grille architecturale subtile */
+        .bg-grid {
+            background-size: 56px 56px;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+        }
+
+        /* Lueur d'ambiance alignée sur NEXORA */
+        .hero-glow {
+            background: radial-gradient(circle at 55% 0%, rgba(0, 119, 255, 0.22) 0%, rgba(0, 180, 255, 0.07) 38%, rgba(2, 4, 10, 0) 68%);
+        }
+
+        /* Header sticky glassmorphism */
+        .glass-header {
+            background: rgba(2, 4, 10, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+        }
+
+        /* Surfaces sombres avec bordures fines */
+        .glass-panel {
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.85) 0%, rgba(7, 11, 20, 0.95) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        /* Point vert pulsant */
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .status-dot {
+            animation: pulse-dot 2s infinite;
+        }
+
+        /* Cartes surfaces premium + 3D Tilt */
+        .tilt-card {
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.85) 0%, rgba(7, 11, 20, 0.95) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.03, 0.98, 0.52, 0.99), border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .tilt-card:hover {
+            border-color: rgba(0, 180, 255, 0.5);
+            box-shadow: 0 28px 60px -20px rgba(0, 119, 255, 0.28);
+        }
+        .tilt-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 180, 255, 0.12) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .tilt-card:hover .tilt-glare {
+            opacity: 1;
+        }
+
+        /* Reveal au scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Onglets filtres */
+        .filter-btn.is-active {
+            background: linear-gradient(90deg, #0ea5e9, #2563eb);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 8px 24px -8px rgba(14, 165, 233, 0.6);
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-sky-500 selection:text-white">
+
+    <!-- Barre de progression de scroll -->
+    <div id="scroll-progress"></div>
+
+    <!-- ==================== HEADER STICKY GLASSMORPHISM ==================== -->
+    <header class="fixed top-0 inset-x-0 z-50 glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <!-- Logo NEXORA + Badge Disponible -->
+                <a href="/" data-route="/" class="flex items-center gap-3 group shrink-0">
+                    <div class="relative w-11 h-11 rounded-xl bg-black border border-sky-400/25 flex items-center justify-center overflow-hidden shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                        <img
+                            src="GEM_PHOTO_FF302E9F-B3F3-498A-A1AE-E002C2A945F6_L0_001_recent_photo_FE1931CD-3968-4891-8EE4-596237112CB8.jpg"
+                            alt="Logo NEXORA Web Agency"
+                            class="w-full h-full object-cover"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+                        <div class="hidden w-full h-full items-center justify-center bg-[#02040a]">
+                            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo NEXORA">
+                                <defs>
+                                    <linearGradient id="nexBlue" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#00b4ff"/>
+                                        <stop offset="100%" stop-color="#0055ff"/>
+                                    </linearGradient>
+                                    <linearGradient id="nexSilver" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="100%" stop-color="#94a3b8"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M16 48V18L30 34V16H38V48L24 32V48H16Z" fill="url(#nexBlue)"/>
+                                <path d="M16 18L44 48H35L16 27V18Z" fill="url(#nexSilver)"/>
+                                <path d="M40 16H48V48H40V16Z" fill="url(#nexSilver)"/>
+                                <ellipse cx="32" cy="34" rx="26" ry="9" transform="rotate(-28 32 34)" stroke="url(#nexBlue)" stroke-width="2.6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span data-site="agency_name" class="font-display font-extrabold text-white text-base sm:text-lg tracking-[0.08em] leading-none">
+                            NE<span class="text-sky-400">X</span>ORA
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] text-zinc-400 uppercase mt-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span>
+                            <span>Web Agency • <span data-site="availability_badge">Disponible</span></span>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Navigation Desktop -->
+                <nav class="hidden lg:flex items-center gap-7">
+                    <a href="/" data-route="/" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Accueil</a>
+                    <a href="/realisations" data-route="/realisations" class="text-sm font-semibold text-white relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-full after:h-0.5 after:bg-sky-400 after:rounded-full whitespace-nowrap">Réalisations</a>
+                    <a href="/offres" data-route="/offres" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Offres</a>
+                    <a href="/contact" data-route="/contact" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Contact</a>
+                </nav>
+
+                <!-- Boutons Espace Pro + CTA & Menu Mobile -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <a href="/nexora_espace_pro" data-route="/nexora_espace_pro" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/25 text-zinc-100 text-sm font-semibold transition-colors whitespace-nowrap">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
+                        <span>Espace Pro</span>
+                    </a>
+                    <a href="/contact" data-route="/contact" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-sm font-semibold transition-all shadow-lg shadow-sky-500/25 whitespace-nowrap">
+                        <span>Démarrer un projet</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                    <button type="button" id="mobile-toggle" aria-label="Ouvrir le menu" class="lg:hidden p-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-200 hover:text-white">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-nav" class="hidden lg:hidden bg-obsidian-900/95 backdrop-blur-xl border-b border-sky-400/15 px-4 pt-3 pb-6 space-y-2">
+            <a href="/" data-route="/" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Accueil</a>
+            <a href="/realisations" data-route="/realisations" class="block px-4 py-3 rounded-xl text-sm font-semibold text-white bg-sky-500/15 border border-sky-400/25">Réalisations</a>
+            <a href="/offres" data-route="/offres" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Offres</a>
+            <a href="/contact" data-route="/contact" class="block px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Contact</a>
+            <div class="pt-2 space-y-2.5">
+                <a href="/nexora_espace_pro" data-route="/nexora_espace_pro" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/25 text-zinc-100 text-sm font-semibold transition-colors">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
+                    <span>Espace Pro</span>
+                </a>
+                <a href="/contact" data-route="/contact" class="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-semibold transition-colors">
+                    <span>Démarrer un projet</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO RÉALISATIONS & CHIFFRES CLÉS ==================== -->
+    <section class="relative pt-32 pb-16 lg:pt-36 lg:pb-20 bg-grid overflow-hidden">
+        <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl mx-auto text-center mb-14">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-6">
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                    <span>Portfolio, équipe &amp; résultats depuis 2026</span>
+                </div>
+
+                <h1 class="font-display text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.08] mb-6">
+                    Nos réalisations et la <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-slate-200">force de notre équipe.</span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-zinc-400 leading-relaxed">
+                    Avec plus de 3 ans d'expérience et une équipe de plus de 10 personnes, <span data-site="agency_name_plain">NEXORA</span> conçoit des sites vitrines, professionnels et Ultimate taillés pour durer et convertir.
+                </p>
+            </div>
+
+            <!-- Grille de KPI (chiffres clés) -->
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 text-center hover:border-sky-400/35 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-400 mx-auto mb-3">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                    <div class="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                        +<span data-counter="10">10</span>
+                    </div>
+                    <div class="text-xs font-medium text-zinc-400 mt-1.5">Personnes dans l'équipe</div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 text-center hover:border-sky-400/35 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center text-cyan-300 mx-auto mb-3">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    </div>
+                    <div class="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                        +<span data-counter="3">3</span> ans
+                    </div>
+                    <div class="text-xs font-medium text-zinc-400 mt-1.5">D'expérience web</div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 text-center hover:border-sky-400/35 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-400 mx-auto mb-3">
+                        <i data-lucide="layout-template" class="w-5 h-5"></i>
+                    </div>
+                    <div class="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                        <span data-counter="115">115</span>
+                    </div>
+                    <div class="text-xs font-medium text-zinc-400 mt-1.5">Sites vitrines depuis 2026</div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 text-center hover:border-sky-400/35 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-sky-300 mx-auto mb-3">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <div class="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                        <span data-counter="39">39</span>
+                    </div>
+                    <div class="text-xs font-medium text-zinc-400 mt-1.5">Sites professionnels depuis 2026</div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 text-center border-indigo-400/25 hover:border-indigo-400/45 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 mx-auto mb-3">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div class="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                        <span data-counter="27">27</span>
+                    </div>
+                    <div class="text-xs font-medium text-indigo-200 mt-1.5">Sites Ultimate depuis 2026</div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 text-center border-emerald-400/25 hover:border-emerald-400/45 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 mx-auto mb-3">
+                        <i data-lucide="star" class="w-5 h-5"></i>
+                    </div>
+                    <div class="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                        <span data-counter="4.9" data-decimals="1">4,9</span><span class="text-lg text-zinc-400 font-semibold">/5</span>
+                    </div>
+                    <div class="text-xs font-medium text-emerald-300 mt-1.5">Taux de satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== NOTRE ÉQUIPE & BILAN DE PRODUCTION 2026 ==================== -->
+    <section class="py-20 border-t border-white/[0.06] bg-obsidian-900/35">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+                <!-- Bloc Équipe & Formation -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-7 sm:p-10 flex flex-col justify-between reveal">
+                    <div>
+                        <span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Notre équipe</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-3 mb-5">
+                            Une expertise pluridisciplinaire à votre service
+                        </h2>
+                        <p class="text-zinc-300 text-sm sm:text-base leading-relaxed mb-5">
+                            Derrière chaque projet <span data-site="agency_name_plain">NEXORA</span>, une équipe dédiée de <strong class="text-white">plus de 10 personnes</strong> collabore au quotidien — design d'interface, développement front-end, architecture de données, performance et référencement.
+                        </p>
+                        <p class="text-zinc-400 text-sm sm:text-base leading-relaxed mb-8">
+                            Forts de <strong class="text-zinc-200">plus de 3 ans d'expérience</strong>, plusieurs de nos collaborateurs ont été <strong class="text-zinc-200">formés dans les meilleures écoles mondiales dédiées à la création et à la formation de sites web</strong>, afin d'appliquer des standards exigeants sur chaque livraison.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-white/[0.08]">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-400 shrink-0">
+                                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Écoles de référence</div>
+                                <div class="text-xs text-zinc-400 mt-0.5">Formation internationale aux métiers du web</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center text-cyan-300 shrink-0">
+                                <i data-lucide="clock" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Plus de 3 ans</div>
+                                <div class="text-xs text-zinc-400 mt-0.5">D'expérience en production client</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Suivi direct</div>
+                                <div class="text-xs text-zinc-400 mt-0.5">Équipe réactive de plus de 10 membres</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloc Répartition 2026 & Note de satisfaction -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-7 sm:p-10 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-6">
+                            <div>
+                                <span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Production depuis 2026</span>
+                                <h3 class="font-display text-2xl font-bold text-white mt-1">181 sites livrés</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold">
+                                Depuis 2026
+                            </span>
+                        </div>
+
+                        <div class="space-y-5">
+                            <!-- Sites vitrines -->
+                            <div>
+                                <div class="flex items-center justify-between text-sm mb-2">
+                                    <span class="font-medium text-zinc-200">Sites vitrines</span>
+                                    <span class="font-display font-bold text-white">115 <span class="text-xs font-normal text-zinc-400">(63,5%)</span></span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-obsidian-950 border border-sky-400/15 overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-300" style="width: 63.5%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Sites professionnels -->
+                            <div>
+                                <div class="flex items-center justify-between text-sm mb-2">
+                                    <span class="font-medium text-zinc-200">Sites professionnels</span>
+                                    <span class="font-display font-bold text-white">39 <span class="text-xs font-normal text-zinc-400">(21,5%)</span></span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-obsidian-950 border border-sky-400/15 overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400" style="width: 21.5%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Sites Ultimate -->
+                            <div>
+                                <div class="flex items-center justify-between text-sm mb-2">
+                                    <span class="font-medium text-zinc-200">Sites Ultimate</span>
+                                    <span class="font-display font-bold text-white">27 <span class="text-xs font-normal text-zinc-400">(14,9%)</span></span>
+                                </div>
+                                <div class="w-full h-3 rounded-full bg-obsidian-950 border border-indigo-400/20 overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400" style="width: 14.9%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Note moyenne -->
+                    <div class="mt-8 p-5 rounded-2xl bg-obsidian-950 border border-emerald-400/20 flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs uppercase tracking-wider font-semibold text-zinc-400 mb-1.5">Satisfaction client</div>
+                            <div class="flex items-center gap-1 text-amber-400" aria-label="Note de 4,9 sur 5">
+                                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-amber-400/80"></i>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-display text-3xl font-extrabold text-white">4,9</span>
+                            <span class="text-sm font-semibold text-zinc-400"> / 5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ÉTUDES DE CAS & FILTRES ==================== -->
+    <section id="portfolio" class="py-20 sm:py-24 border-t border-white/[0.06]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-10 reveal">
+                <span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Études de cas</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-3 mb-3">Nos réalisations expliquées en détail</h2>
+                <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">Découvrez le contexte de chaque projet, les besoins de départ, les objectifs, les solutions développées et les fonctionnalités mises en place.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-8" role="group" aria-label="Filtrer les réalisations">
+                <button type="button" data-filter="all" aria-pressed="true" class="filter-btn is-active px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-300 text-xs sm:text-sm font-semibold transition-all">Tout voir</button>
+                <button type="button" data-filter="vitrine" aria-pressed="false" class="filter-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-300 text-xs sm:text-sm font-semibold transition-all">Sites vitrines</button>
+                <button type="button" data-filter="professionnel" aria-pressed="false" class="filter-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-300 text-xs sm:text-sm font-semibold transition-all">Sites professionnels</button>
+                <button type="button" data-filter="catalogue" aria-pressed="false" class="filter-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-300 text-xs sm:text-sm font-semibold transition-all">Catalogues</button>
+                <button type="button" data-filter="ultimate" aria-pressed="false" class="filter-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-300 text-xs sm:text-sm font-semibold transition-all">Sites Ultimate</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8" id="case-studies-grid">
+                <div class="glass-panel rounded-3xl p-8 text-center text-sm text-zinc-400 lg:col-span-2">Chargement des réalisations…</div>
+            </div>
+            <div id="filter-empty" class="hidden mt-8 p-8 rounded-3xl glass-panel text-center" role="status">
+                <p class="text-sm text-zinc-300">Aucun projet publié dans cette catégorie pour le moment.</p>
+            </div>
+            <div id="project-details-grid" class="mt-16 sm:mt-20 space-y-8">
+                <div class="glass-panel rounded-3xl p-8 text-center text-sm text-zinc-400">Chargement des études de cas détaillées…</div>
+            </div>
+            <!-- Galerie visuelle dynamique (synchronisée avec Supabase) -->
+            <div id="gallery-showcase" class="hidden mt-16 pt-12 border-t border-white/[0.06]">
+                <div class="mb-8"><span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Galerie dynamique</span><h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">Aperçus &amp; créations récentes</h3></div>
+                <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BANDEAU CTA FINAL ==================== -->
+    <section class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto rounded-3xl p-8 sm:p-14 text-center bg-gradient-to-br from-sky-600 via-blue-700 to-slate-900 border border-sky-400/25 shadow-2xl shadow-sky-900/35 reveal">
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                Votre projet sera-t-il le prochain avec <span data-site="agency_name_plain">NEXORA</span> ?
+            </h2>
+            <p class="text-sky-100/90 text-base sm:text-lg max-w-2xl mx-auto mb-9">
+                Rejoignez nos clients satisfaits et lancez un site rapide, soigné et prêt à convertir.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="/contact" data-route="/contact" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-blue-700 hover:bg-zinc-100 font-bold text-sm sm:text-base transition-all shadow-xl inline-flex items-center justify-center gap-2">
+                    <span>Démarrer un projet</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+                <a href="https://wa.me/33619345305" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/35 text-white font-semibold text-sm sm:text-base transition-all inline-flex items-center justify-center gap-2">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>WhatsApp 06 19 34 53 05</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER NEXORA (WHATSAPP, TIKTOK, INSTAGRAM) ==================== -->
+    <footer class="bg-obsidian-900 border-t border-sky-400/10 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/[0.06]">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-black border border-sky-400/25 overflow-hidden flex items-center justify-center">
+                            <img
+                                src="GEM_PHOTO_FF302E9F-B3F3-498A-A1AE-E002C2A945F6_L0_001_recent_photo_FE1931CD-3968-4891-8EE4-596237112CB8.jpg"
+                                alt="Logo NEXORA"
+                                class="w-full h-full object-cover"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <span class="hidden font-display font-extrabold text-sky-400 text-lg">N</span>
+                        </div>
+                        <span data-site="agency_name" class="font-display text-lg font-extrabold tracking-[0.08em] text-white">NE<span class="text-sky-400">X</span>ORA</span>
+                    </div>
+                    <p class="text-sm text-zinc-400 max-w-xs leading-relaxed">
+                        <span data-site="slogan_plain">Créez. Développez. Réussissez.</span> Votre agence web sur mesure pour des sites rapides, modernes et orientés conversion.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-4">Navigation</div>
+                    <ul class="space-y-2.5 text-sm text-zinc-400">
+                        <li><a href="/" data-route="/" class="hover:text-white transition-colors">Accueil</a></li>
+                        <li><a href="/realisations" data-route="/realisations" class="hover:text-white transition-colors">Réalisations</a></li>
+                        <li><a href="/offres" data-route="/offres" class="hover:text-white transition-colors">Offres</a></li>
+                        <li><a href="/contact" data-route="/contact" class="hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="/nexora_espace_pro" data-route="/nexora_espace_pro" class="hover:text-sky-400 transition-colors">Espace Pro</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                   <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-4">Contact direct</div>
+                    <ul class="space-y-2.5 text-sm text-zinc-400">
+                        <li><a data-site="contact_email_link" href="mailto:saddedineoussama8@gmail.com" class="hover:text-sky-400 transition-colors">saddedineoussama8@gmail.com</a></li>
+                        <li><a data-site="contact_phone_link" href="tel:0619345305" class="hover:text-sky-400 transition-colors">06 19 34 53 05</a></li>
+                    </ul>
+                    <!-- Réseaux sociaux NEXORA -->
+                    <div class="mt-5 flex flex-wrap items-center gap-2.5">
+                        <a href="https://www.instagram.com/nexora__web_agency?gwpx=Y2RxMDdhcDB5bDZ4" target="_blank" rel="noopener noreferrer" aria-label="Instagram NEXORA" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-sky-400/20 text-xs text-zinc-300 hover:text-sky-300 transition-colors">
+                            <i data-lucide="camera" class="w-3.5 h-3.5 text-sky-400"></i>
+                            <span>Instagram</span>
+                        </a>
+                        <a href="https://www.tiktok.com/@nexora_web_agency?_r=1&_t=ZS-9CTI67lFL2W" target="_blank" rel="noopener noreferrer" aria-label="TikTok NEXORA" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-sky-400/20 text-xs text-zinc-300 hover:text-sky-300 transition-colors">
+                            <i data-lucide="music-2" class="w-3.5 h-3.5 text-sky-400"></i>
+                            <span>TikTok</span>
+                        </a>
+                        <a href="https://wa.me/33619345305?text=Bonjour%20NEXORA%2C%20je%20souhaite%20discuter%20d%27un%20projet%20web." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp NEXORA" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-sky-400/20 text-xs text-zinc-300 hover:text-emerald-300 transition-colors">
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <span>© 2026 <span data-site="agency_name_plain">NEXORA</span> Web Agency. Tous droits réservés.</span>
+                <span data-site="slogan_plain">Créez. Développez. Réussissez.</span>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ==================== SCRIPTS (Lucide, Scroll, Menu, Reveal, Tilt, Compteurs, Filtres, Supabase) ==================== -->
+    <script>
+        lucide.createIcons();
+
+        const SUPABASE_URL = 'https://pjpfwyxgvaurwhnxzqmg.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_hRJY2-E3TEGI4hh08IidJA_jTKdgsh9';
+
+        const supabaseClient = window.supabase
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        let activeFilter = 'all';
+
+        // URLs propres (sans .html) avec repli local si ouvert en file://
+        const ROUTE_FILES = {
+            '/': 'index.html',
+            '/realisations': 'realisations.html',
+            '/offres': 'offres.html',
+            '/contact': 'contact.html',
+            '/nexora_espace_pro': 'nexora_espace_pro.html',
+        };
+
+        function resolveSiteRoute(route) {
+            if (window.location.protocol === 'file:') {
+                return ROUTE_FILES[route] || route;
+            }
+            return route;
+        }
+
+        document.querySelectorAll('[data-route]').forEach((link) => {
+            const target = resolveSiteRoute(link.dataset.route);
+            link.setAttribute('href', target);
+        });
+
+        // Nettoie l'affichage de la barre d'adresse si le serveur a servi un chemin avec .html
+        if (window.location.protocol !== 'file:' && window.location.pathname.endsWith('.html')) {
+            const cleanPath = window.location.pathname.replace(/\/index\.html$/i, '/') || '/';
+            const normalizedPath = cleanPath === '/' ? '/' : cleanPath.replace(/\.html$/i, '');
+            window.history.replaceState(null, '', normalizedPath + window.location.search + window.location.hash);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeHttpUrl(raw) {
+            try {
+                const parsed = new URL(String(raw || '').trim());
+                return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function normalizeCategory(raw) {
+            return String(raw || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        // Barre de progression au scroll
+        const progressBar = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            progressBar.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
+        });
+
+        // Menu mobile
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const mobileNav = document.getElementById('mobile-nav');
+        mobileToggle.addEventListener('click', () => {
+            mobileNav.classList.toggle('hidden');
+        });
+
+        // Reveal au scroll
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+        // Animation des compteurs KPI
+        function animateCounter(el) {
+            const target = parseFloat(el.dataset.counter);
+            const decimals = parseInt(el.dataset.decimals || '0', 10);
+            if (Number.isNaN(target)) return;
+            const duration = 900;
+            const start = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = target * eased;
+                el.textContent = decimals > 0
+                    ? current.toFixed(decimals).replace('.', ',')
+                    : String(Math.round(current));
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = decimals > 0
+                        ? target.toFixed(decimals).replace('.', ',')
+                        : String(target);
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        const counterObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.35 });
+        document.querySelectorAll('[data-counter]').forEach((el) => counterObserver.observe(el));
+
+        // Effet 3D Tilt
+        function bindTiltCards(root = document) {
+            root.querySelectorAll('.tilt-card').forEach((card) => {
+                if (card.dataset.tiltBound === '1') return;
+                card.dataset.tiltBound = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const rotateX = ((y / rect.height) - 0.5) * -8;
+                    const rotateY = ((x / rect.width) - 0.5) * 8;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01,1.01,1.01)`;
+                    card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+                    card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+                });
+            });
+        }
+        bindTiltCards();
+
+        // Filtres par catégorie
+        function applyFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach((btn) => {
+                btn.classList.toggle('is-active', btn.dataset.filter === filter);
+            });
+
+            let visibleCount = 0;
+            document.querySelectorAll('[data-filter-item]').forEach((item) => {
+                const cat = normalizeCategory(item.dataset.filterItem);
+                const matches = filter === 'all' || cat.includes(filter);
+                item.classList.toggle('hidden', !matches);
+                if (matches) visibleCount += 1;
+            });
+
+            const emptyState = document.getElementById('filter-empty');
+            if (emptyState) {
+                emptyState.classList.toggle('hidden', visibleCount > 0);
+            }
+        }
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
+        });
+
+        function escapeProjectText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+        function safeProjectLink(value) {
+            try { const u=new URL(value); return ['https:','http:'].includes(u.protocol)?u.href:''; } catch (_) { return ''; }
+        }
+        function renderPublicProjects(projects) {
+            const grid=document.getElementById('case-studies-grid');
+            if (!grid) return;
+            if (!projects.length) { grid.innerHTML='<div class="glass-panel rounded-3xl p-8 text-center text-sm text-zinc-400 lg:col-span-2">Aucune réalisation publiée pour le moment.</div>'; return; }
+            grid.innerHTML=projects.map((project)=>{
+                const title=escapeProjectText(project.title), category=escapeProjectText(project.category||'Projet'), short=escapeProjectText(project.short_description), duration=escapeProjectText(project.duration||''), client=escapeProjectText(project.client||''), tech=escapeProjectText(project.technologies||'');
+                const cover=safeProjectLink(project.cover_image_url), site=safeProjectLink(project.site_url);
+                const image=cover?`<img src="${escapeProjectText(cover)}" alt="Aperçu du projet ${title}" loading="lazy" class="w-full h-52 object-cover">`:`<div class="min-h-52 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 via-sky-950/60 to-blue-950"><span class="text-[10px] uppercase tracking-[0.25em] text-sky-300 mb-3">${category}</span><span class="font-display text-3xl sm:text-4xl font-extrabold tracking-wide text-white">${title}</span></div>`;
+                return `<article data-filter-item="${escapeProjectText(project.category||'autre')}" class="project-card glass-panel rounded-3xl p-5 sm:p-7 flex flex-col reveal"><div class="rounded-2xl overflow-hidden border border-sky-400/15 bg-slate-950">${image}</div><div class="flex flex-wrap gap-2 mt-6 mb-4"><span class="px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs">${category}</span>${client?`<span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-xs">${client}</span>`:''}${duration?`<span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-xs">${duration}</span>`:''}</div><h3 class="font-display text-2xl font-bold text-white mb-2">${title}</h3><p class="text-sm text-zinc-400 leading-relaxed mb-4">${short}</p>${tech?`<p class="text-xs text-zinc-500 mb-5">${tech}</p>`:''}<div class="mt-auto flex flex-wrap gap-3"><a href="#project-details-grid" class="inline-flex items-center justify-center flex-1 px-5 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-zinc-200 font-semibold text-sm">Voir l’étude de cas</a>${site?`<a href="${escapeProjectText(site)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 flex-1 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-semibold text-sm">Visiter le site <i data-lucide="external-link" class="w-4 h-4"></i></a>`:''}</div></article>`;
+            }).join('');
+            if(window.lucide?.createIcons) window.lucide.createIcons();
+            if(typeof revealObserver!=='undefined') grid.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+            applyFilter(activeFilter);
+        }
+        function renderProjectDetails(projects) {
+            const wrap=document.getElementById('project-details-grid'); if(!wrap)return;
+            if(!projects.length){wrap.innerHTML='';return;}
+            const listSection=(label,value)=>{ if(!value)return ''; const items=String(value).split(/\r?\n/).map(x=>x.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean); return `<div><h4 class="text-sm font-bold text-white mb-2">${label}</h4>${items.length>1?`<ul class="space-y-2 text-sm text-zinc-400 leading-relaxed list-disc pl-5">${items.map(x=>`<li>${escapeProjectText(x)}</li>`).join('')}</ul>`:`<p class="text-sm text-zinc-400 leading-relaxed whitespace-pre-line">${escapeProjectText(items[0]||value)}</p>`}</div>`; };
+            const textSection=(label,value)=>value?`<div><h4 class="text-sm font-bold text-white mb-2">${label}</h4><p class="text-sm text-zinc-400 leading-relaxed whitespace-pre-line">${escapeProjectText(value)}</p></div>`:'';
+            wrap.innerHTML=projects.map((p,index)=>{const isPersonal=/projet personnel/i.test(p.client||'');const clientBlock=isPersonal?textSection('Type de projet',p.client):textSection('Client',p.client);return `<article id="etude-${escapeProjectText(p.slug)}" class="scroll-mt-28 glass-panel rounded-3xl p-6 sm:p-9 reveal"><div class="flex flex-wrap items-center justify-between gap-3 mb-6"><div><span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Étude de cas ${String(index+1).padStart(2,'0')}</span><h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">${escapeProjectText(p.title)}</h3></div>${p.duration?`<span class="px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-semibold">Durée : ${escapeProjectText(p.duration)}</span>`:''}</div><div class="grid grid-cols-1 md:grid-cols-2 gap-6">${clientBlock}${textSection('Problématique',p.problem)}${listSection('Objectifs',p.objectives)}${textSection('Solution développée',p.solution)}${listSection('Fonctionnalités réalisées',p.features)}${textSection('Technologies',p.technologies)}${textSection('Livrable et résultat',p.result)}</div>${safeProjectLink(p.site_url)?`<div class="mt-7 pt-6 border-t border-white/[0.08]"><a href="${escapeProjectText(safeProjectLink(p.site_url))}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-sky-300 hover:text-white">Consulter le site ↗</a></div>`:''}</article>`;}).join('');
+            if(typeof revealObserver!=='undefined')wrap.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+        }
+
+        async function loadPublicProjects() {
+            if (!supabaseClient) return;
+            try {
+                const {data,error}=await supabaseClient.from('projects').select('id,title,slug,category,client,duration,site_url,short_description,cover_image_url,technologies,sort_order,problem,objectives,solution,features,result').eq('is_published',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+                if(error) throw error;
+                renderPublicProjects(data||[]);
+                renderProjectDetails(data||[]);
+            } catch(error) {
+                console.warn('[NEXORA] Chargement des réalisations dynamiques impossible :',error.message);
+                const grid=document.getElementById('case-studies-grid');
+                if(grid) grid.innerHTML='<div class="glass-panel rounded-3xl p-8 text-center text-sm text-zinc-400 lg:col-span-2">Les réalisations ne sont pas disponibles pour le moment.</div>';
+            }
+        }
+
+
+        // Synchronisation Supabase : réglages de l'agence
+        async function loadSiteSettings() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('site_settings')
+                    .select('*')
+                    .eq('id', 1)
+                    .maybeSingle();
+                if (error || !data) return;
+
+                if (data.agency_name) {
+                    const cleanName = data.agency_name.trim();
+                    document.querySelectorAll('[data-site="agency_name"]').forEach((el) => {
+                        if (cleanName.toUpperCase() === 'NEXORA') {
+                            el.innerHTML = 'NE<span class="text-sky-400">X</span>ORA';
+                        } else {
+                            el.textContent = cleanName;
+                        }
+                    });
+                    document.querySelectorAll('[data-site="agency_name_plain"]').forEach((el) => {
+                        el.textContent = cleanName;
+                    });
+                    document.title = `Réalisations & Équipe — ${cleanName} Web Agency`;
+                }
+
+                if (data.slogan) {
+                    document.querySelectorAll('[data-site="slogan_plain"]').forEach((el) => {
+                        el.textContent = data.slogan.trim();
+                    });
+                }
+
+                if (data.availability_badge) {
+                    document.querySelectorAll('[data-site="availability_badge"]').forEach((el) => {
+                        el.textContent = data.availability_badge.trim();
+                    });
+                }
+
+                if (data.contact_email) {
+                    const cleanEmail = data.contact_email.trim();
+                    document.querySelectorAll('[data-site="contact_email_link"]').forEach((el) => {
+                        el.href = `mailto:${cleanEmail}`;
+                        const span = el.querySelector('span');
+                        if (span) span.textContent = cleanEmail;
+                        else el.textContent = cleanEmail;
+                    });
+                }
+
+                if (data.contact_phone) {
+                    const cleanPhone = data.contact_phone.trim();
+                    const telHref = cleanPhone.replace(/[^\d+]/g, '');
+                    document.querySelectorAll('[data-site="contact_phone_link"]').forEach((el) => {
+                        el.href = `tel:${telHref}`;
+                        const span = el.querySelector('span');
+                        if (span) span.textContent = cleanPhone;
+                        else el.textContent = cleanPhone;
+                    });
+                }
+            } catch (_) {
+                // Conserve les valeurs par défaut si indisponible
+            }
+        }
+
+        // Synchronisation Supabase : galerie dynamique
+        async function loadGallery() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('gallery')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                if (error || !data || !data.length) return;
+
+                const showcase = document.getElementById('gallery-showcase');
+                const grid = document.getElementById('gallery-grid');
+
+                grid.innerHTML = data.map((g) => {
+                    const imgUrl = safeHttpUrl(g.image_url) || 'https://placehold.co/600x340/070b14/38bdf8?text=NEXORA';
+                    const category = g.category || 'realisation';
+                    return `
+                        <article data-filter-item="${escapeHtml(category)}" class="tilt-card rounded-3xl overflow-hidden flex flex-col">
+                            <div class="tilt-glare"></div>
+                            <div class="aspect-video bg-obsidian-950 border-b border-white/[0.06] overflow-hidden">
+                                <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(g.title || 'Création NEXORA')}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x340/070b14/38bdf8?text=NEXORA'">
+                            </div>
+                            <div class="p-5 flex items-center justify-between gap-3">
+                                <h4 class="font-display text-base font-bold text-white truncate">${escapeHtml(g.title || 'Projet')}</h4>
+                                <span class="px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-[11px] font-medium shrink-0">${escapeHtml(category)}</span>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                showcase.classList.remove('hidden');
+                bindTiltCards(grid);
+                applyFilter(activeFilter);
+            } catch (_) {
+                // Garde la section galerie masquée si indisponible
+            }
+        }
+
+        window.addEventListener('load', () => {
+            Promise.allSettled([loadSiteSettings(), loadGallery(), loadPublicProjects()]);
+        });
+    </script>
+</body>
+</html>
