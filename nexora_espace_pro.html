@@ -17,7 +17,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Supabase JS v2 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 
     <!-- Three.js pour la scène 3D ambiante (identique à index.html) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -643,6 +643,13 @@
         const STORAGE_KEY_KEY = 'nexora_admin_supabase_key_v1';
         const MEDIA_BUCKET = 'nexora-media';
 
+        // Écarte les anciennes configurations locales susceptibles de remplacer
+        // l'URL et la clé publiable actuellement configurées dans ce fichier.
+        try {
+            localStorage.removeItem(STORAGE_URL_KEY);
+            localStorage.removeItem(STORAGE_KEY_KEY);
+        } catch (_) { /* stockage local indisponible : la configuration intégrée reste utilisée */ }
+
         let supabaseClient = null;
         let authSubscription = null;
         let currentUser = null;
@@ -656,7 +663,7 @@
         window.addEventListener('scroll', () => {
             const scrollTop = window.scrollY;
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            progressBar.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
+            if (progressBar) progressBar.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
         });
 
         // Menu mobile
@@ -722,8 +729,14 @@
         }
 
         function getActiveConfig() {
-            const url = normalizeSupabaseUrl(localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_SUPABASE_URL);
-            const key = (localStorage.getItem(STORAGE_KEY_KEY) || DEFAULT_PUBLISHABLE_KEY).trim();
+            let savedUrl = '';
+            let savedKey = '';
+            try {
+                savedUrl = localStorage.getItem(STORAGE_URL_KEY) || '';
+                savedKey = localStorage.getItem(STORAGE_KEY_KEY) || '';
+            } catch (_) { /* utiliser la configuration intégrée */ }
+            const url = normalizeSupabaseUrl(savedUrl || DEFAULT_SUPABASE_URL);
+            const key = (savedKey || DEFAULT_PUBLISHABLE_KEY).trim();
             return { url, key };
         }
 
@@ -878,11 +891,13 @@
             const client = supabaseClient || initSupabaseClient();
             if (!client) return;
 
-            const { data, error } = await client.auth.getSession();
-            if (error || !data?.session?.user) {
-                setAuthenticatedUI(null, false);
-                return;
-            }
+            try {
+                const { data, error } = await client.auth.getSession();
+                if (error) throw error;
+                if (!data?.session?.user) {
+                    setAuthenticatedUI(null, false);
+                    return;
+                }
 
             const user = data.session.user;
             const { isAdmin, error: roleError } = await verifyAdminRole(user);
@@ -894,7 +909,15 @@
                 showToast(`Compte non autorisé : ajoute ${user.email} dans public.admin_users.`, 'error');
             }
 
-            await refreshAll();
+                if (isAdmin) await refreshAll();
+            } catch (err) {
+                setAuthenticatedUI(null, false);
+                const message = err?.message || String(err);
+                showToast(/fetch|network|failed/i.test(message)
+                    ? 'Connexion à Supabase impossible. Vérifie le réseau, le projet et le chargement de la bibliothèque.'
+                    : `Erreur Supabase : ${message}`, 'error');
+                console.error('[NEXORA Supabase]', err);
+            }
         }
 
         document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -916,7 +939,10 @@
                 showToast('Connexion réussie.', 'success');
                 await checkAuthAndLoad();
             } catch (err) {
-                errEl.textContent = err.message || 'Erreur de connexion Supabase Auth.';
+                const message = err?.message || 'Erreur de connexion Supabase Auth.';
+                errEl.textContent = /failed to fetch|networkerror|load failed/i.test(message)
+                    ? 'Impossible de joindre Supabase. Vérifie ta connexion Internet, le statut du projet et le chargement de la bibliothèque Supabase.'
+                    : message;
                 errEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
@@ -1396,9 +1422,15 @@
         })();
 
         window.addEventListener('load', async () => {
+            if (!window.supabase?.createClient) {
+                showToast('La bibliothèque Supabase ne se charge pas. Vérifie le réseau ou le bloqueur de scripts.', 'error');
+                console.error('[NEXORA] Supabase JS indisponible après le chargement du CDN.');
+                return;
+            }
             initSupabaseClient();
             await checkAuthAndLoad();
         });
     </script>
 </body>
 </html>
+
