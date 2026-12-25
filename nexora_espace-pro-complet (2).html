@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Pro Admin — NEXORA Web Agency</title>
+
+    <!-- Google Fonts (identiques à index.html) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
+
+    <!-- Three.js pour la scène 3D ambiante (identique à index.html) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#02040a',
+                            900: '#070b14',
+                            850: '#0c1220',
+                            800: '#131b2e',
+                        },
+                        nexora: {
+                            blue: '#0077ff',
+                            cyan: '#00b4ff',
+                            silver: '#e2e8f0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #02040a;
+            color: #e4e4e7;
+        }
+
+        /* Barre de progression de scroll */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #0077ff, #00b4ff, #e2e8f0);
+            z-index: 60;
+            box-shadow: 0 0 12px rgba(0, 180, 255, 0.7);
+            transition: width 0.08s linear;
+        }
+
+        /* Grille architecturale subtile (identique à index.html) */
+        .bg-grid {
+            background-size: 56px 56px;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+        }
+
+        /* Lueur radiale alignée sur le logo NEXORA */
+        .hero-glow {
+            background: radial-gradient(circle at 68% 40%, rgba(0, 119, 255, 0.22) 0%, rgba(0, 180, 255, 0.07) 35%, rgba(2, 4, 10, 0) 65%);
+        }
+
+        /* Header glassmorphism */
+        .glass-header {
+            background: rgba(2, 4, 10, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+        }
+
+        /* Point vert pulsant */
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .status-dot {
+            animation: pulse-dot 2s infinite;
+        }
+
+        /* Panneaux et formulaires alignés sur .tilt-card de index.html */
+        .glass-panel {
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.85) 0%, rgba(7, 11, 20, 0.95) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        /* Cartes surfaces premium + 3D Tilt (identique à index.html) */
+        .tilt-card {
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.85) 0%, rgba(7, 11, 20, 0.95) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.03, 0.98, 0.52, 0.99), border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tilt-card:hover {
+            border-color: rgba(0, 180, 255, 0.5);
+            box-shadow: 0 28px 60px -20px rgba(0, 119, 255, 0.28);
+        }
+
+        .tilt-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 180, 255, 0.12) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .tilt-card:hover .tilt-glare {
+            opacity: 1;
+        }
+
+        /* Champs de formulaire cohérents */
+        .nx-input {
+            width: 100%;
+            padding: 0.72rem 0.95rem;
+            border-radius: 0.75rem;
+            background-color: #02040a;
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            font-size: 0.875rem;
+            color: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nx-input::placeholder {
+            color: #71717a;
+        }
+
+        .nx-input:focus {
+            outline: none;
+            border-color: #00b4ff;
+            box-shadow: 0 0 0 3px rgba(0, 180, 255, 0.16);
+        }
+
+        .tab-active {
+            background: linear-gradient(90deg, rgba(0, 180, 255, 0.22), rgba(0, 119, 255, 0.16));
+            border-color: rgba(0, 180, 255, 0.65);
+            color: #ffffff;
+            box-shadow: 0 10px 28px -12px rgba(0, 119, 255, 0.55);
+        }
+
+        #admin-ambient-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.38;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-grid antialiased overflow-x-hidden selection:bg-sky-500 selection:text-white relative flex flex-col">
+
+    <!-- Barre de progression de scroll -->
+    <div id="scroll-progress"></div>
+
+    <!-- Scène 3D Three.js ambiante (rappel exact de index.html) -->
+    <canvas id="admin-ambient-canvas" aria-hidden="true"></canvas>
+
+    <!-- Lueur radiale d'arrière-plan -->
+    <div class="fixed inset-0 hero-glow pointer-events-none z-0" aria-hidden="true"></div>
+
+    <!-- Conteneur de notifications Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- ==================== HEADER STICKY GLASSMORPHISM ==================== -->
+    <header class="sticky top-0 z-50 glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <!-- Logo NEXORA + Badge Espace Pro -->
+                <a href="/" data-route="/" class="flex items-center gap-3 group min-w-0">
+                    <div class="relative w-11 h-11 rounded-xl bg-black border border-sky-400/25 flex items-center justify-center overflow-hidden shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform shrink-0">
+                        <img
+                            src="GEM_PHOTO_FF302E9F-B3F3-498A-A1AE-E002C2A945F6_L0_001_recent_photo_FE1931CD-3968-4891-8EE4-596237112CB8.jpg"
+                            alt="Logo NEXORA Web Agency"
+                            class="w-full h-full object-cover"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+                        <div class="hidden w-full h-full items-center justify-center bg-[#02040a]">
+                            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="admNexBlue" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#00b4ff"/>
+                                        <stop offset="100%" stop-color="#0055ff"/>
+                                    </linearGradient>
+                                    <linearGradient id="admNexSilver" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="100%" stop-color="#94a3b8"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M16 48V18L30 34V16H38V48L24 32V48H16Z" fill="url(#admNexBlue)"/>
+                                <path d="M16 18L44 48H35L16 27V18Z" fill="url(#admNexSilver)"/>
+                                <path d="M40 16H48V48H40V16Z" fill="url(#admNexSilver)"/>
+                                <ellipse cx="32" cy="34" rx="26" ry="9" transform="rotate(-28 32 34)" stroke="url(#admNexBlue)" stroke-width="2.6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-extrabold text-white text-base sm:text-lg tracking-[0.08em] leading-none">
+                                NE<span class="text-sky-400">X</span>ORA
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                                Espace Pro
+                            </span>
+                        </div>
+                        <span id="auth-user-label" class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] text-zinc-400 uppercase mt-1 truncate">
+                            <span id="header-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                            <span id="header-status-text" class="truncate">Web Agency • Non connecté</span>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Navigation Desktop -->
+                <nav class="hidden lg:flex items-center gap-7">
+                    <a href="/" data-route="/" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Accueil</a>
+                    <a href="/realisations" data-route="/realisations" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Réalisations</a>
+                    <a href="/offres" data-route="/offres" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Offres</a>
+                    <a href="/contact" data-route="/contact" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors whitespace-nowrap">Contact</a>
+                    <a href="/nexora_espace_pro" data-route="/nexora_espace_pro" class="text-sm font-semibold text-white relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-full after:h-0.5 after:bg-sky-400 after:rounded-full whitespace-nowrap">Admin</a>
+                </nav>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="open-config-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/20 text-xs font-semibold text-zinc-100 transition-colors">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i>
+                        <span class="hidden sm:inline">Config Supabase</span>
+                    </button>
+                    <button type="button" id="logout-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-200 transition-colors">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Déconnexion</span>
+                    </button>
+                    <button type="button" id="mobile-toggle" aria-label="Ouvrir le menu" class="lg:hidden p-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-zinc-200 hover:text-white">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-nav" class="hidden lg:hidden bg-obsidian-900/95 backdrop-blur-xl border-b border-sky-400/15 px-4 pt-3 pb-5 space-y-2">
+            <a href="/" data-route="/" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Accueil</a>
+            <a href="/realisations" data-route="/realisations" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Réalisations</a>
+            <a href="/offres" data-route="/offres" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Offres</a>
+            <a href="/contact" data-route="/contact" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5">Contact</a>
+            <a href="/nexora_espace_pro" data-route="/nexora_espace_pro" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-sky-500/15 border border-sky-400/25">Espace Pro Admin</a>
+        </div>
+    </header>
+
+    <!-- ==================== MODALE CONFIG SUPABASE (RÉSERVÉE AUX ADMINS CONNECTÉS) ==================== -->
+    <div id="config-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border-sky-400/25">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white">Configuration Supabase</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">Pré-configurée pour NEXORA, surchargeable via <code class="text-sky-300">localStorage</code>.</p>
+                </div>
+                <button type="button" id="close-config-btn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="cfg-url" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">URL du projet Supabase</label>
+                    <input id="cfg-url" type="url" placeholder="https://pjpfwyxgvaurwhnxzqmg.supabase.co" class="nx-input">
+                    <p class="text-[11px] text-zinc-500 mt-1">Le suffixe <code class="text-zinc-400">/rest/v1/</code> est retiré automatiquement si présent.</p>
+                </div>
+                <div>
+                    <label for="cfg-key" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Clé publique (Publishable / Anon Key)</label>
+                    <input id="cfg-key" type="text" placeholder="sb_publishable_..." class="nx-input font-mono text-xs">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button type="button" id="reset-default-config-btn" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-zinc-200 transition-colors">
+                    Restaurer défaut NEXORA
+                </button>
+                <button type="button" id="save-config-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-xs font-semibold text-white shadow-lg shadow-sky-500/25 transition-all">
+                    Enregistrer &amp; reconnecter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ÉCRAN CONNEXION (SUPABASE AUTH) ==================== -->
+    <section id="auth-section" class="relative z-10 max-w-md w-full mx-auto px-4 py-12 sm:py-16 flex-1 flex items-center">
+        <div class="glass-panel rounded-3xl p-7 sm:p-8 shadow-2xl space-y-6 w-full border-sky-400/20">
+            <div class="text-center space-y-2.5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-[11px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span>
+                    Accès administrateur
+                </div>
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-center text-sky-400">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
+                </div>
+                <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    Connexion <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-slate-200">Espace Pro</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                    Créez. Développez. Réussissez. — Authentification sécurisée via Supabase Auth.
+                </p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="login-email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Email administrateur (Supabase Auth)</label>
+                    <input id="login-email" type="email" required autocomplete="email" placeholder="exemple@gmail.com" class="nx-input">
+                    <p class="text-[11px] text-zinc-500 mt-1">
+                        Utilise l'adresse e-mail exacte créée dans <code class="text-zinc-400">Authentication &gt; Users</code>. Aucun mot de passe n'est stocké dans cette page.
+                    </p>
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Mot de passe</label>
+                    <input id="login-password" type="password" required autocomplete="current-password" placeholder="Mot de passe" class="nx-input">
+                </div>
+                <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-xl shadow-sky-600/25 transition-all inline-flex items-center justify-center gap-2 disabled:opacity-60">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Se connecter à l'Espace Pro</span>
+                </button>
+            </form>
+
+            <p id="auth-error" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-500/35 rounded-xl p-3"></p>
+        </div>
+    </section>
+
+    <!-- ==================== DASHBOARD ADMIN ==================== -->
+    <main id="dashboard-section" class="relative z-10 hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1">
+
+        <!-- En-tête dashboard -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Pilotage agence</span>
+                <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-1">
+                    Tableau de bord <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-slate-200">NEXORA</span>
+                </h1>
+            </div>
+            <button type="button" id="refresh-all-btn" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-sky-400/20 text-xs font-semibold text-zinc-100 inline-flex items-center gap-2 transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-400"></i>
+                Actualiser tout
+            </button>
+        </div>
+
+        <!-- Cartes KPI (avec effet tilt-card identique à index.html) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="tilt-card rounded-2xl p-6">
+                <div class="tilt-glare"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Dossiers reçus</span>
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-400">
+                        <i data-lucide="inbox" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div id="kpi-messages" class="font-display text-3xl font-extrabold text-white mt-3">0</div>
+                <div id="kpi-new" class="text-xs text-sky-300 mt-1">0 nouveau</div>
+            </div>
+
+            <div class="tilt-card rounded-2xl p-6">
+                <div class="tilt-glare"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Services actifs</span>
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center text-cyan-300">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div id="kpi-services" class="font-display text-3xl font-extrabold text-white mt-3">0</div>
+                <div class="text-xs text-zinc-400 mt-1">Table <code class="text-sky-300">services</code></div>
+            </div>
+
+            <div class="tilt-card rounded-2xl p-6">
+                <div class="tilt-glare"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Photos galerie</span>
+                    <div class="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-sky-300">
+                        <i data-lucide="images" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div id="kpi-gallery" class="font-display text-3xl font-extrabold text-white mt-3">0</div>
+                <div class="text-xs text-zinc-400 mt-1">Bucket <code class="text-sky-300">nexora-media</code></div>
+            </div>
+
+            <div class="tilt-card rounded-2xl p-6">
+                <div class="tilt-glare"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Réalisations publiées</span>
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-300"><i data-lucide="briefcase-business" class="w-4 h-4"></i></div>
+                </div>
+                <div id="kpi-projects" class="font-display text-3xl font-extrabold text-white mt-3">0</div>
+                <div class="text-xs text-zinc-400 mt-1">Table <code class="text-sky-300">projects</code></div>
+            </div>
+
+            <div class="tilt-card rounded-2xl p-6">
+                <div class="tilt-glare"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Session Supabase</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div id="session-status-wrap" class="font-display text-lg font-bold text-emerald-400 mt-4 flex items-center gap-2">
+                    <span id="session-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-dot"></span>
+                    <span id="session-status-text">Authentifié</span>
+                </div>
+                <div class="text-xs text-zinc-400 mt-1">Accès protégé par RLS</div>
+            </div>
+        </section>
+
+        <!-- Onglets -->
+        <nav class="flex flex-wrap gap-2.5" aria-label="Sections de l'espace pro">
+            <button type="button" data-tab="messages" class="tab-btn tab-active px-4 py-2.5 rounded-xl bg-obsidian-900 border border-sky-400/15 text-xs sm:text-sm font-semibold text-zinc-200 inline-flex items-center gap-2 transition-all">
+                <i data-lucide="inbox" class="w-4 h-4 text-sky-400"></i>
+                Messages &amp; Dossiers
+            </button>
+            <button type="button" data-tab="services" class="tab-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-sky-400/15 text-xs sm:text-sm font-semibold text-zinc-200 inline-flex items-center gap-2 transition-all">
+                <i data-lucide="layers" class="w-4 h-4 text-sky-400"></i>
+                Services CRUD
+            </button>
+            <button type="button" data-tab="projects" class="tab-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-sky-400/15 text-xs sm:text-sm font-semibold text-zinc-200 inline-flex items-center gap-2 transition-all">
+                <i data-lucide="briefcase-business" class="w-4 h-4 text-sky-400"></i>
+                Mes réalisations
+            </button>
+            <button type="button" data-tab="gallery" class="tab-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-sky-400/15 text-xs sm:text-sm font-semibold text-zinc-200 inline-flex items-center gap-2 transition-all">
+                <i data-lucide="images" class="w-4 h-4 text-sky-400"></i>
+                Galerie &amp; Photos
+            </button>
+            <button type="button" data-tab="settings" class="tab-btn px-4 py-2.5 rounded-xl bg-obsidian-900 border border-sky-400/15 text-xs sm:text-sm font-semibold text-zinc-200 inline-flex items-center gap-2 transition-all">
+                <i data-lucide="settings" class="w-4 h-4 text-sky-400"></i>
+                Paramètres du site
+            </button>
+        </nav>
+
+        <!-- ==================== ONGLET 1 : MESSAGES & DOSSIERS ==================== -->
+        <section id="tab-messages" class="tab-panel space-y-5">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+                <div class="flex flex-wrap gap-2" id="status-filters">
+                    <button type="button" data-status="all" class="status-filter-btn px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold">Tous</button>
+                    <button type="button" data-status="nouveau" class="status-filter-btn px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold">Nouveaux</button>
+                    <button type="button" data-status="en_cours" class="status-filter-btn px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold">En cours</button>
+                    <button type="button" data-status="valide" class="status-filter-btn px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold">Validés</button>
+                    <button type="button" data-status="archive" class="status-filter-btn px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold">Archivés</button>
+                </div>
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="message-search" type="search" placeholder="Rechercher dossier, client, email..." class="nx-input pl-10">
+                </div>
+            </div>
+
+            <div id="messages-list" class="space-y-4"></div>
+        </section>
+
+        <!-- ==================== ONGLET 2 : SERVICES CRUD ==================== -->
+        <section id="tab-services" class="tab-panel hidden space-y-6">
+            <div class="glass-panel rounded-3xl p-6 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 id="service-form-title" class="font-display text-xl font-bold text-white">Ajouter ou modifier une formule</h2>
+                        <p class="text-xs text-zinc-400">Opérations CRUD directes sur la table <code class="text-sky-300">services</code>.</p>
+                    </div>
+                    <button type="button" id="service-cancel-btn" class="hidden px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-zinc-200">
+                        Annuler l'édition
+                    </button>
+                </div>
+
+                <form id="service-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <input type="hidden" id="svc-id">
+                    <div>
+                        <label for="svc-slug" class="block text-xs font-semibold text-zinc-300 mb-1.5">Slug unique *</label>
+                        <input id="svc-slug" type="text" required placeholder="professionnel" class="nx-input">
+                    </div>
+                    <div>
+                        <label for="svc-name" class="block text-xs font-semibold text-zinc-300 mb-1.5">Nom de la formule *</label>
+                        <input id="svc-name" type="text" required placeholder="Professionnel" class="nx-input">
+                    </div>
+                    <div>
+                        <label for="svc-price" class="block text-xs font-semibold text-zinc-300 mb-1.5">Prix (€) *</label>
+                        <input id="svc-price" type="number" min="0" step="1" required placeholder="690" class="nx-input">
+                    </div>
+                    <div>
+                        <label for="svc-delay" class="block text-xs font-semibold text-zinc-300 mb-1.5">Délai *</label>
+                        <input id="svc-delay" type="text" required placeholder="4 à 6 jours" class="nx-input">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="svc-desc" class="block text-xs font-semibold text-zinc-300 mb-1.5">Description courte *</label>
+                        <input id="svc-desc" type="text" required placeholder="Site multi-pages complet, design sur mesure, SEO optimisé..." class="nx-input">
+                    </div>
+                    <div>
+                        <label for="svc-order" class="block text-xs font-semibold text-zinc-300 mb-1.5">Ordre d'affichage</label>
+                        <input id="svc-order" type="number" value="0" class="nx-input">
+                    </div>
+                    <div class="flex flex-col justify-between gap-2.5">
+                        <div class="flex items-center gap-4 pt-1 text-xs text-zinc-200">
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                <input id="svc-popular" type="checkbox" class="accent-sky-400"> Populaire
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                <input id="svc-active" type="checkbox" checked class="accent-sky-400"> Actif
+                            </label>
+                        </div>
+                        <button type="submit" id="svc-submit-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-xs font-semibold text-white shadow-lg shadow-sky-500/20 transition-all">
+                            Enregistrer le service
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="services-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- ==================== ONGLET : MES REALISATIONS ==================== -->
+        <section id="tab-projects" class="tab-panel hidden space-y-6">
+            <div class="glass-panel rounded-3xl p-6 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div><h2 id="project-form-title" class="font-display text-xl font-bold text-white">Ajouter une réalisation</h2>
+                    <p class="text-xs text-zinc-400 mt-1">Les fiches enregistrées ici apparaissent sur la page publique Réalisations lorsqu'elles sont publiées.</p></div>
+                    <button type="button" id="project-cancel-btn" class="hidden px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-zinc-200">Annuler l'édition</button>
+                </div>
+                <form id="project-form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <input type="hidden" id="project-id">
+                    <div><label for="project-title" class="block text-xs font-semibold text-zinc-300 mb-1.5">Nom du projet *</label><input id="project-title" required maxlength="120" class="nx-input" placeholder="Ex. MD Maric"></div>
+                    <div><label for="project-slug" class="block text-xs font-semibold text-zinc-300 mb-1.5">Identifiant URL (slug) *</label><input id="project-slug" required pattern="[a-z0-9-]+" class="nx-input" placeholder="md-maric"></div>
+                    <div><label for="project-category" class="block text-xs font-semibold text-zinc-300 mb-1.5">Catégorie *</label><select id="project-category" class="nx-input"><option value="vitrine">Site vitrine</option><option value="catalogue">Catalogue / E-commerce</option><option value="application">Application web</option><option value="autre">Autre</option></select></div>
+                    <div><label for="project-client" class="block text-xs font-semibold text-zinc-300 mb-1.5">Client / type de projet</label><input id="project-client" class="nx-input" placeholder="Entreprise ou projet personnel"></div>
+                    <div><label for="project-duration" class="block text-xs font-semibold text-zinc-300 mb-1.5">Durée</label><input id="project-duration" class="nx-input" placeholder="2 jours"></div>
+                    <div><label for="project-site" class="block text-xs font-semibold text-zinc-300 mb-1.5">Lien du site (https://...)</label><input id="project-site" type="url" class="nx-input" placeholder="https://exemple.fr"></div>
+                    <div class="md:col-span-2 xl:col-span-3"><label for="project-short" class="block text-xs font-semibold text-zinc-300 mb-1.5">Description courte *</label><textarea id="project-short" required rows="2" class="nx-input" placeholder="Résumé visible sur la carte publique"></textarea></div>
+                    <div><label for="project-cover" class="block text-xs font-semibold text-zinc-300 mb-1.5">URL de l'image de couverture</label><input id="project-cover" type="url" class="nx-input" placeholder="https://..."></div>
+                    <div><label for="project-tech" class="block text-xs font-semibold text-zinc-300 mb-1.5">Technologies</label><input id="project-tech" class="nx-input" placeholder="HTML, CSS, JavaScript, Supabase"></div>
+                    <div><label for="project-order" class="block text-xs font-semibold text-zinc-300 mb-1.5">Ordre d'affichage</label><input id="project-order" type="number" value="0" class="nx-input"></div>
+                    <div><label for="project-problem" class="block text-xs font-semibold text-zinc-300 mb-1.5">Besoin / problématique</label><textarea id="project-problem" rows="3" class="nx-input"></textarea></div>
+                    <div><label for="project-objectives" class="block text-xs font-semibold text-zinc-300 mb-1.5">Objectifs</label><textarea id="project-objectives" rows="3" class="nx-input"></textarea></div>
+                    <div><label for="project-solution" class="block text-xs font-semibold text-zinc-300 mb-1.5">Solution développée</label><textarea id="project-solution" rows="3" class="nx-input"></textarea></div>
+                    <div><label for="project-features" class="block text-xs font-semibold text-zinc-300 mb-1.5">Fonctionnalités réalisées</label><textarea id="project-features" rows="3" class="nx-input" placeholder="Une fonctionnalité par ligne"></textarea></div>
+                    <div><label for="project-result" class="block text-xs font-semibold text-zinc-300 mb-1.5">Résultat / valeur ajoutée</label><textarea id="project-result" rows="3" class="nx-input"></textarea></div>
+                    <div class="flex flex-col justify-between gap-3">
+                        <label class="inline-flex items-center gap-2 text-sm text-zinc-200"><input id="project-published" type="checkbox" checked class="accent-sky-400"> Publier sur le site</label>
+                        <button id="project-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-semibold">Enregistrer la réalisation</button>
+                    </div>
+                </form>
+            </div>
+            <div><div class="flex items-center justify-between gap-3 mb-4"><h2 class="font-display text-xl font-bold text-white">Toutes les réalisations</h2><button id="project-refresh-btn" type="button" class="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-zinc-200">Actualiser</button></div><div id="projects-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div></div>
+        </section>
+
+        <!-- ==================== ONGLET 3 : GALERIE & PHOTOS ==================== -->
+        <section id="tab-gallery" class="tab-panel hidden space-y-6">
+            <div class="glass-panel rounded-3xl p-6 sm:p-7">
+                <h2 class="font-display text-xl font-bold text-white mb-1">Uploader une photo</h2>
+                <p class="text-xs text-zinc-400 mb-5">Stockage dans le bucket <code class="text-sky-300">nexora-media</code> et métadonnées dans <code class="text-sky-300">gallery</code>.</p>
+
+                <form id="gallery-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label for="gal-title" class="block text-xs font-semibold text-zinc-300 mb-1.5">Titre *</label>
+                        <input id="gal-title" type="text" required placeholder="Aperçu Mdmaric" class="nx-input">
+                    </div>
+                    <div>
+                        <label for="gal-category" class="block text-xs font-semibold text-zinc-300 mb-1.5">Catégorie</label>
+                        <input id="gal-category" type="text" value="realisation" placeholder="realisation / branding" class="nx-input">
+                    </div>
+                    <div>
+                        <label for="gal-file" class="block text-xs font-semibold text-zinc-300 mb-1.5">Fichier image *</label>
+                        <input id="gal-file" type="file" accept="image/*" required class="nx-input file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-sky-500 file:text-white file:text-xs file:font-semibold">
+                    </div>
+                    <button type="submit" id="gal-upload-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-sky-500/25 inline-flex items-center justify-center gap-2 disabled:opacity-60 transition-all">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Uploader</span>
+                    </button>
+                </form>
+            </div>
+
+            <div id="gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- ==================== ONGLET 4 : PARAMÈTRES DU SITE ==================== -->
+        <section id="tab-settings" class="tab-panel hidden">
+            <form id="settings-form" class="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-white">Paramètres globaux NEXORA</h2>
+                    <p class="text-xs text-zinc-400 mt-1">Mise à jour de la ligne <code class="text-sky-300">id = 1</code> dans <code class="text-sky-300">site_settings</code>.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="set-name" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Nom de l'agence</label>
+                        <input id="set-name" type="text" class="nx-input" placeholder="NEXORA">
+                    </div>
+                    <div>
+                        <label for="set-slogan" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Slogan</label>
+                        <input id="set-slogan" type="text" class="nx-input" placeholder="Créez. Développez. Réussissez.">
+                    </div>
+                    <div>
+                        <label for="set-email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Email officiel</label>
+                        <input id="set-email" type="email" class="nx-input" placeholder="saddedineoussama8@gmail.com">
+                    </div>
+                    <div>
+                        <label for="set-phone" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Téléphone officiel</label>
+                        <input id="set-phone" type="tel" class="nx-input" placeholder="06 19 34 53 05">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="set-availability" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Badge de disponibilité</label>
+                        <input id="set-availability" type="text" class="nx-input" placeholder="Disponible">
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" id="set-save-btn" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 inline-flex items-center gap-2 disabled:opacity-60 transition-all">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Sauvegarder les paramètres</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ÉPURÉ NEXORA ==================== -->
+    <footer class="relative z-10 bg-obsidian-900 border-t border-sky-400/10 py-10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <div class="flex items-center gap-3">
+                    <span class="font-display text-sm font-extrabold tracking-[0.08em] text-white">NE<span class="text-sky-400">X</span>ORA</span>
+                    <span>• Espace Pro Admin</span>
+                </div>
+                <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-zinc-400">
+                    <a href="/" data-route="/" class="hover:text-white transition-colors">Accueil</a>
+                    <a href="/realisations" data-route="/realisations" class="hover:text-white transition-colors">Réalisations</a>
+                    <a href="/offres" data-route="/offres" class="hover:text-white transition-colors">Offres</a>
+                    <a href="/contact" data-route="/contact" class="hover:text-white transition-colors">Contact</a>
+                    <a href="/nexora_espace_pro" data-route="/nexora_espace_pro" class="hover:text-sky-400 transition-colors">Espace Pro</a>
+                </nav>
+                <span>© 2026 NEXORA Web Agency. Créez. Développez. Réussissez.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPT APPLICATION ==================== -->
+    <script>
+        lucide.createIcons();
+
+        // URLs propres (sans .html) avec repli local si ouvert en file://
+        const ROUTE_FILES = {
+            '/': 'index.html',
+            '/realisations': 'realisations.html',
+            '/offres': 'offres.html',
+            '/contact': 'contact.html',
+            '/nexora_espace_pro': 'nexora_espace_pro.html',
+        };
+
+        function resolveSiteRoute(route) {
+            if (window.location.protocol === 'file:') {
+                return ROUTE_FILES[route] || route;
+            }
+            return route;
+        }
+
+        document.querySelectorAll('[data-route]').forEach((link) => {
+            link.setAttribute('href', resolveSiteRoute(link.dataset.route));
+        });
+
+        if (window.location.protocol !== 'file:' && window.location.pathname.endsWith('.html')) {
+            const cleanPath = window.location.pathname.replace(/\/index\.html$/i, '/') || '/';
+            const normalizedPath = cleanPath === '/' ? '/' : cleanPath.replace(/\.html$/i, '');
+            window.history.replaceState(null, '', normalizedPath + window.location.search + window.location.hash);
+        }
+
+        // Configuration par défaut NEXORA (URL racine sans /rest/v1/ pour supabase-js v2)
+        const DEFAULT_SUPABASE_URL = 'https://pjpfwyxgvaurwhnxzqmg.supabase.co';
+        const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_hRJY2-E3TEGI4hh08IidJA_jTKdgsh9';
+
+        const STORAGE_URL_KEY = 'nexora_admin_supabase_url_v1';
+        const STORAGE_KEY_KEY = 'nexora_admin_supabase_key_v1';
+        const MEDIA_BUCKET = 'nexora-media';
+
+        // Écarte les anciennes configurations locales susceptibles de remplacer
+        // l'URL et la clé publiable actuellement configurées dans ce fichier.
+        try {
+            localStorage.removeItem(STORAGE_URL_KEY);
+            localStorage.removeItem(STORAGE_KEY_KEY);
+        } catch (_) { /* stockage local indisponible : la configuration intégrée reste utilisée */ }
+
+        let supabaseClient = null;
+        let authSubscription = null;
+        let currentUser = null;
+        let currentIsAdmin = false;
+        let allMessages = [];
+        let activeMessageStatus = 'all';
+        let servicesCache = [];
+        let projectsCache = [];
+
+        // Barre de progression de scroll
+        const progressBar = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (progressBar) progressBar.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
+        });
+
+        // Menu mobile
+        document.getElementById('mobile-toggle').addEventListener('click', () => {
+            document.getElementById('mobile-nav').classList.toggle('hidden');
+        });
+
+        // Effet 3D Tilt (identique à index.html)
+        document.querySelectorAll('.tilt-card').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateX = ((y / rect.height) - 0.5) * -6;
+                const rotateY = ((x / rect.width) - 0.5) * 6;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01,1.01,1.01)`;
+                card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+                card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+            });
+        });
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeHttpUrl(raw) {
+            try {
+                const parsed = new URL(String(raw || '').trim());
+                return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-400/40 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-400/40 text-rose-200',
+                info: 'bg-obsidian-900/95 border-sky-400/40 text-sky-100',
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-xl transition-opacity duration-200 ${styles[type] || styles.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 250);
+            }, 3500);
+        }
+
+        function normalizeSupabaseUrl(raw) {
+            const trimmed = (raw || DEFAULT_SUPABASE_URL).trim();
+            return trimmed.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+        }
+
+        function getActiveConfig() {
+            let savedUrl = '';
+            let savedKey = '';
+            try {
+                savedUrl = localStorage.getItem(STORAGE_URL_KEY) || '';
+                savedKey = localStorage.getItem(STORAGE_KEY_KEY) || '';
+            } catch (_) { /* utiliser la configuration intégrée */ }
+            const url = normalizeSupabaseUrl(savedUrl || DEFAULT_SUPABASE_URL);
+            const key = (savedKey || DEFAULT_PUBLISHABLE_KEY).trim();
+            return { url, key };
+        }
+
+        function initSupabaseClient() {
+            const { url, key } = getActiveConfig();
+
+            if (authSubscription) {
+                authSubscription.unsubscribe();
+                authSubscription = null;
+            }
+
+            if (!window.supabase || !url || !key) {
+                supabaseClient = null;
+                showToast('Client Supabase indisponible : vérifie la connexion et les paramètres.', 'error');
+                return null;
+            }
+
+            supabaseClient = window.supabase.createClient(url, key);
+            const { data } = supabaseClient.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_OUT') {
+                    setAuthenticatedUI(null, false);
+                } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+                    currentUser = session.user;
+                    setHeaderUser(session.user, currentIsAdmin);
+                }
+            });
+            authSubscription = data?.subscription || null;
+            return supabaseClient;
+        }
+
+        function setHeaderUser(user, isAdmin) {
+            const dot = document.getElementById('header-status-dot');
+            const text = document.getElementById('header-status-text');
+            const kpiWrap = document.getElementById('session-status-wrap');
+            const kpiDot = document.getElementById('session-status-dot');
+            const kpiText = document.getElementById('session-status-text');
+
+            if (!user) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+                text.textContent = 'Web Agency • Non connecté';
+                return;
+            }
+
+            if (isAdmin) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot shrink-0';
+                text.textContent = `Admin • ${user.email}`;
+                kpiWrap.className = 'font-display text-lg font-bold text-emerald-400 mt-4 flex items-center gap-2';
+                kpiDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 status-dot';
+                kpiText.textContent = 'Admin validé';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+                text.textContent = `Non autorisé • ${user.email}`;
+                kpiWrap.className = 'font-display text-lg font-bold text-amber-300 mt-4 flex items-center gap-2';
+                kpiDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                kpiText.textContent = 'Droits requis';
+            }
+        }
+
+        // ==================== MODALE CONFIG (RÉSERVÉE AUX ADMINS CONNECTÉS) ====================
+        const configModal = document.getElementById('config-modal');
+        const cfgUrlInput = document.getElementById('cfg-url');
+        const cfgKeyInput = document.getElementById('cfg-key');
+
+        function closeConfigModal() {
+            configModal.classList.add('hidden');
+            configModal.classList.remove('flex');
+        }
+
+        document.getElementById('open-config-btn').addEventListener('click', () => {
+            if (!currentUser || !currentIsAdmin) {
+                closeConfigModal();
+                showToast('Connexion administrateur requise pour modifier Supabase.', 'error');
+                return;
+            }
+            const { url, key } = getActiveConfig();
+            cfgUrlInput.value = url;
+            cfgKeyInput.value = key;
+            configModal.classList.remove('hidden');
+            configModal.classList.add('flex');
+        });
+
+        document.getElementById('close-config-btn').addEventListener('click', closeConfigModal);
+
+        configModal.addEventListener('click', (e) => {
+            if (e.target === configModal) closeConfigModal();
+        });
+
+        document.getElementById('reset-default-config-btn').addEventListener('click', () => {
+            if (!currentUser || !currentIsAdmin) return closeConfigModal();
+            localStorage.removeItem(STORAGE_URL_KEY);
+            localStorage.removeItem(STORAGE_KEY_KEY);
+            cfgUrlInput.value = DEFAULT_SUPABASE_URL;
+            cfgKeyInput.value = DEFAULT_PUBLISHABLE_KEY;
+            showToast('Configuration par défaut NEXORA restaurée.', 'info');
+        });
+
+        document.getElementById('save-config-btn').addEventListener('click', async () => {
+            if (!currentUser || !currentIsAdmin) return closeConfigModal();
+            const cleanUrl = normalizeSupabaseUrl(cfgUrlInput.value);
+            const cleanKey = cfgKeyInput.value.trim();
+            if (!cleanUrl || !cleanKey) {
+                showToast('URL et clé publique requises.', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_URL_KEY, cleanUrl);
+            localStorage.setItem(STORAGE_KEY_KEY, cleanKey);
+            closeConfigModal();
+            initSupabaseClient();
+            await checkAuthAndLoad();
+            showToast('Configuration Supabase enregistrée.', 'success');
+        });
+
+        // ==================== AUTHENTIFICATION ====================
+        async function verifyAdminRole(user) {
+            if (!supabaseClient || !user) return { isAdmin: false, error: null };
+            const { data, error } = await supabaseClient
+                .from('admin_users')
+                .select('user_id')
+                .eq('user_id', user.id)
+                .maybeSingle();
+            if (error) return { isAdmin: false, error };
+            return { isAdmin: Boolean(data), error: null };
+        }
+
+        function setAuthenticatedUI(user, isAdmin = false) {
+            currentUser = user || null;
+            currentIsAdmin = Boolean(user && isAdmin);
+
+            const authSection = document.getElementById('auth-section');
+            const dashboardSection = document.getElementById('dashboard-section');
+            const logoutBtn = document.getElementById('logout-btn');
+            const configBtn = document.getElementById('open-config-btn');
+
+            if (user) {
+                authSection.classList.add('hidden');
+                dashboardSection.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+                configBtn.classList.toggle('hidden', !currentIsAdmin);
+                if (!currentIsAdmin) closeConfigModal();
+                setHeaderUser(user, currentIsAdmin);
+            } else {
+                closeConfigModal();
+                authSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+                configBtn.classList.add('hidden');
+                setHeaderUser(null, false);
+            }
+        }
+
+        async function checkAuthAndLoad() {
+            const client = supabaseClient || initSupabaseClient();
+            if (!client) return;
+
+            try {
+                const { data, error } = await client.auth.getSession();
+                if (error) throw error;
+                if (!data?.session?.user) {
+                    setAuthenticatedUI(null, false);
+                    return;
+                }
+
+            const user = data.session.user;
+            const { isAdmin, error: roleError } = await verifyAdminRole(user);
+            setAuthenticatedUI(user, isAdmin);
+
+            if (roleError) {
+                showToast(`Table admin_users : ${roleError.message}`, 'error');
+            } else if (!isAdmin) {
+                showToast(`Compte non autorisé : ajoute ${user.email} dans public.admin_users.`, 'error');
+            }
+
+                if (isAdmin) await refreshAll();
+            } catch (err) {
+                setAuthenticatedUI(null, false);
+                const message = err?.message || String(err);
+                showToast(/fetch|network|failed/i.test(message)
+                    ? 'Connexion à Supabase impossible. Vérifie le réseau, le projet et le chargement de la bibliothèque.'
+                    : `Erreur Supabase : ${message}`, 'error');
+                console.error('[NEXORA Supabase]', err);
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('hidden');
+
+            const client = supabaseClient || initSupabaseClient();
+            if (!client) return;
+
+            const btn = document.getElementById('login-submit-btn');
+            btn.disabled = true;
+            try {
+                const email = document.getElementById('login-email').value.trim();
+                const password = document.getElementById('login-password').value;
+                const { error } = await client.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                document.getElementById('login-password').value = '';
+                showToast('Connexion réussie.', 'success');
+                await checkAuthAndLoad();
+            } catch (err) {
+                const message = err?.message || 'Erreur de connexion Supabase Auth.';
+                errEl.textContent = /failed to fetch|networkerror|load failed/i.test(message)
+                    ? 'Impossible de joindre Supabase. Vérifie ta connexion Internet, le statut du projet et le chargement de la bibliothèque Supabase.'
+                    : message;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            if (!supabaseClient) return;
+            await supabaseClient.auth.signOut();
+            allMessages = [];
+            servicesCache = [];
+            setAuthenticatedUI(null, false);
+            showToast('Déconnecté.', 'info');
+        });
+
+        // ==================== ONGLETS ====================
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('tab-active'));
+                btn.classList.add('tab-active');
+                document.querySelectorAll('.tab-panel').forEach((panel) => {
+                    panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+                });
+            });
+        });
+
+        // ==================== ONGLET 1 : MESSAGES ====================
+        const STATUS_BADGES = {
+            nouveau: { label: 'Nouveau', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/35' },
+            en_cours: { label: 'En cours', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/35' },
+            valide: { label: 'Validé', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' },
+            archive: { label: 'Archivé', cls: 'bg-zinc-700/40 text-zinc-300 border-zinc-600/40' },
+        };
+
+        async function loadMessages() {
+            const { data, error } = await supabaseClient
+                .from('messages')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                showToast(`Messages : ${error.message}`, 'error');
+                return;
+            }
+            allMessages = data || [];
+            document.getElementById('kpi-messages').textContent = allMessages.length;
+            const newCount = allMessages.filter((m) => m.status === 'nouveau').length;
+            document.getElementById('kpi-new').textContent = `${newCount} nouveau${newCount > 1 ? 'x' : ''}`;
+            renderMessages();
+        }
+
+        function renderMessages() {
+            const q = document.getElementById('message-search').value.trim().toLowerCase();
+            const filtered = allMessages.filter((m) => {
+                const matchStatus = activeMessageStatus === 'all' || m.status === activeMessageStatus;
+                const haystack = [
+                    m.dossier_ref, m.client_name, m.client_email, m.company_name, m.formula_slug, m.brief_summary
+                ].join(' ').toLowerCase();
+                return matchStatus && (!q || haystack.includes(q));
+            });
+
+            const list = document.getElementById('messages-list');
+            if (!filtered.length) {
+                list.innerHTML = `<div class="glass-panel rounded-3xl p-10 text-center text-sm text-zinc-400">Aucun message ou dossier trouvé.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map((m) => {
+                const st = STATUS_BADGES[m.status] || STATUS_BADGES.nouveau;
+                const created = m.created_at ? new Date(m.created_at).toLocaleString('fr-FR') : '-';
+                const safeInspo = safeHttpUrl(m.inspiration_url);
+                return `
+                    <article class="glass-panel rounded-3xl p-6 space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/[0.06]">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300">${escapeHtml(m.dossier_ref)}</span>
+                                    <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${st.cls}">${st.label}</span>
+                                    <span class="text-xs text-zinc-400">${escapeHtml(created)}</span>
+                                </div>
+                                <h3 class="font-display text-xl font-bold text-white mt-2">
+                                    ${escapeHtml(m.company_name || m.client_name)}
+                                    <span class="text-sm font-normal text-zinc-400">• ${escapeHtml(m.formula_slug || 'sur mesure')} • ${escapeHtml(m.estimated_price ?? 0)} €</span>
+                                </h3>
+                                <p class="text-xs text-zinc-400 mt-1">
+                                    ${escapeHtml(m.client_name)} • ${escapeHtml(m.client_email)} • ${escapeHtml(m.client_phone || '-')}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select data-msg-status="${escapeHtml(m.id)}" class="nx-input !w-auto !py-2 text-xs">
+                                    <option value="nouveau" ${m.status === 'nouveau' ? 'selected' : ''}>Nouveau</option>
+                                    <option value="en_cours" ${m.status === 'en_cours' ? 'selected' : ''}>En cours</option>
+                                    <option value="valide" ${m.status === 'valide' ? 'selected' : ''}>Validé</option>
+                                    <option value="archive" ${m.status === 'archive' ? 'selected' : ''}>Archivé</option>
+                                </select>
+                                <button type="button" data-msg-delete="${escapeHtml(m.id)}" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Supprimer
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(m.brief_summary || 'Aucun résumé fourni.')}</p>
+                        ${safeInspo ? `<div class="text-xs text-sky-300">Inspiration : <a href="${escapeHtml(safeInspo)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-cyan-300">${escapeHtml(safeInspo)}</a></div>` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+
+            list.querySelectorAll('[data-msg-status]').forEach((sel) => {
+                sel.addEventListener('change', async () => {
+                    const { error } = await supabaseClient.from('messages').update({ status: sel.value }).eq('id', sel.dataset.msgStatus);
+                    if (error) return showToast(error.message, 'error');
+                    showToast('Statut mis à jour.', 'success');
+                    await loadMessages();
+                });
+            });
+
+            list.querySelectorAll('[data-msg-delete]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    if (!window.confirm('Supprimer définitivement ce dossier ?')) return;
+                    const { error } = await supabaseClient.from('messages').delete().eq('id', btn.dataset.msgDelete);
+                    if (error) return showToast(error.message, 'error');
+                    showToast('Dossier supprimé.', 'success');
+                    await loadMessages();
+                });
+            });
+        }
+
+        document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeMessageStatus = btn.dataset.status;
+                document.querySelectorAll('.status-filter-btn').forEach((b) => {
+                    b.className = 'status-filter-btn px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold';
+                });
+                btn.className = 'status-filter-btn px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold';
+                renderMessages();
+            });
+        });
+
+        document.getElementById('message-search').addEventListener('input', renderMessages);
+
+        // ==================== ONGLET 2 : SERVICES CRUD ====================
+        function resetServiceForm() {
+            document.getElementById('svc-id').value = '';
+            document.getElementById('service-form').reset();
+            document.getElementById('svc-active').checked = true;
+            document.getElementById('service-form-title').textContent = 'Ajouter ou modifier une formule';
+            document.getElementById('service-cancel-btn').classList.add('hidden');
+        }
+
+        document.getElementById('service-cancel-btn').addEventListener('click', resetServiceForm);
+
+        async function loadServices() {
+            const { data, error } = await supabaseClient.from('services').select('*').order('sort_order', { ascending: true });
+            if (error) return showToast(`Services : ${error.message}`, 'error');
+            servicesCache = data || [];
+            document.getElementById('kpi-services').textContent = servicesCache.filter((s) => s.is_active).length;
+
+            const wrap = document.getElementById('services-list');
+            if (!servicesCache.length) {
+                wrap.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-zinc-400 col-span-full">Aucun service configuré.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = servicesCache.map((s) => `
+                <article class="glass-panel rounded-3xl p-6 flex flex-col justify-between gap-4 ${s.is_popular ? 'border-sky-400/50 shadow-xl shadow-sky-900/20' : ''} ${s.is_active ? '' : 'opacity-60'}">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">${escapeHtml(s.delivery_label)}</span>
+                            ${s.is_popular ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-bold uppercase tracking-wider">Recommandé</span>` : ''}
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white">${escapeHtml(s.name)}</h3>
+                        <div class="font-display text-2xl font-extrabold text-white mt-1">${escapeHtml(s.price_eur)} €</div>
+                        <p class="text-xs text-zinc-400 mt-3 leading-relaxed">${escapeHtml(s.short_description)}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-white/[0.06] text-xs">
+                        <span class="font-mono text-zinc-500">${escapeHtml(s.slug)}</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-svc-edit="${escapeHtml(s.id)}" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold transition-colors">Modifier</button>
+                            <button type="button" data-svc-del="${escapeHtml(s.id)}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 font-semibold transition-colors">Supprimer</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            wrap.querySelectorAll('[data-svc-edit]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const svc = servicesCache.find((item) => item.id === btn.dataset.svcEdit);
+                    if (!svc) return;
+                    document.getElementById('svc-id').value = svc.id;
+                    document.getElementById('svc-slug').value = svc.slug || '';
+                    document.getElementById('svc-name').value = svc.name || '';
+                    document.getElementById('svc-price').value = svc.price_eur ?? 0;
+                    document.getElementById('svc-delay').value = svc.delivery_label || '';
+                    document.getElementById('svc-desc').value = svc.short_description || '';
+                    document.getElementById('svc-order').value = svc.sort_order ?? 0;
+                    document.getElementById('svc-popular').checked = Boolean(svc.is_popular);
+                    document.getElementById('svc-active').checked = Boolean(svc.is_active);
+                    document.getElementById('service-form-title').textContent = `Modifier : ${svc.name}`;
+                    document.getElementById('service-cancel-btn').classList.remove('hidden');
+                    document.getElementById('service-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            });
+
+            wrap.querySelectorAll('[data-svc-del]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    if (!window.confirm('Supprimer définitivement cette formule ?')) return;
+                    const { error } = await supabaseClient.from('services').delete().eq('id', btn.dataset.svcDel);
+                    if (error) return showToast(error.message, 'error');
+                    showToast('Service supprimé.', 'success');
+                    await loadServices();
+                });
+            });
+        }
+
+        document.getElementById('service-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('svc-id').value.trim();
+            const payload = {
+                slug: document.getElementById('svc-slug').value.trim(),
+                name: document.getElementById('svc-name').value.trim(),
+                price_eur: Number(document.getElementById('svc-price').value || 0),
+                delivery_label: document.getElementById('svc-delay').value.trim(),
+                short_description: document.getElementById('svc-desc').value.trim(),
+                sort_order: Number(document.getElementById('svc-order').value || 0),
+                is_popular: document.getElementById('svc-popular').checked,
+                is_active: document.getElementById('svc-active').checked,
+                updated_at: new Date().toISOString(),
+            };
+
+            const btn = document.getElementById('svc-submit-btn');
+            btn.disabled = true;
+            try {
+                const { error } = id
+                    ? await supabaseClient.from('services').update(payload).eq('id', id)
+                    : await supabaseClient.from('services').upsert(payload, { onConflict: 'slug' });
+                if (error) throw error;
+                resetServiceForm();
+                showToast('Service enregistré.', 'success');
+                await loadServices();
+            } catch (err) {
+                showToast(err.message || 'Erreur lors de la sauvegarde du service.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ==================== MES REALISATIONS : CRUD SUPABASE ====================
+        const projectFields = ['title','slug','category','client','duration','site_url','short_description','cover_image_url','technologies','sort_order','problem','objectives','solution','features','result','is_published'];
+        function resetProjectForm() {
+            document.getElementById('project-form').reset();
+            document.getElementById('project-id').value = '';
+            document.getElementById('project-order').value = '0';
+            document.getElementById('project-published').checked = true;
+            document.getElementById('project-form-title').textContent = 'Ajouter une réalisation';
+            document.getElementById('project-cancel-btn').classList.add('hidden');
+        }
+        document.getElementById('project-cancel-btn').addEventListener('click', resetProjectForm);
+        document.getElementById('project-refresh-btn').addEventListener('click', loadProjects);
+        function projectPayload() {
+            const value = (id) => document.getElementById(id).value.trim();
+            const site = value('project-site');
+            const cover = value('project-cover');
+            const safeUrl = (raw) => { if (!raw) return null; const u = new URL(raw); if (!['http:','https:'].includes(u.protocol)) throw new Error('Les liens doivent commencer par http:// ou https://.'); return u.href; };
+            return {
+                title:value('project-title'), slug:value('project-slug').toLowerCase(), category:value('project-category'),
+                client:value('project-client') || null, duration:value('project-duration') || null,
+                site_url:safeUrl(site), short_description:value('project-short'), cover_image_url:safeUrl(cover),
+                technologies:value('project-tech') || null, sort_order:Number(value('project-order') || 0),
+                problem:value('project-problem') || null, objectives:value('project-objectives') || null,
+                solution:value('project-solution') || null, features:value('project-features') || null,
+                result:value('project-result') || null, is_published:document.getElementById('project-published').checked,
+                updated_at:new Date().toISOString()
+            };
+        }
+        async function loadProjects() {
+            const wrap = document.getElementById('projects-list');
+            wrap.innerHTML = '<div class="glass-panel rounded-2xl p-6 text-sm text-zinc-400">Chargement des réalisations…</div>';
+            const {data,error} = await supabaseClient.from('projects').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+            if (error) { wrap.innerHTML = `<div class="glass-panel rounded-2xl p-6 text-sm text-rose-200">${escapeHtml(error.message)}<br><span class="text-zinc-400">Si la table projects n'existe pas encore, exécute le fichier SQL fourni.</span></div>`; return; }
+            projectsCache = data || [];
+            document.getElementById('kpi-projects').textContent = projectsCache.filter(p=>p.is_published).length;
+            if (!projectsCache.length) { wrap.innerHTML = '<div class="glass-panel rounded-2xl p-8 text-center text-sm text-zinc-400 lg:col-span-2">Aucune réalisation pour le moment. Utilise le formulaire ci-dessus pour en ajouter une.</div>'; return; }
+            wrap.innerHTML = projectsCache.map(p => `<article class="glass-panel rounded-2xl p-5 flex flex-col gap-3 ${p.is_published?'':'opacity-70'}">\n                <div class="flex gap-4">${p.cover_image_url?`<img src="${escapeHtml(p.cover_image_url)}" alt="" loading="lazy" class="w-24 h-20 rounded-xl object-cover border border-white/10">`:'<div class="w-24 h-20 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-300"><i data-lucide="image" class="w-6 h-6"></i></div>'}\n                <div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider text-sky-300">${escapeHtml(p.category||'Projet')} · ${p.is_published?'Publié':'Masqué'}</div><h3 class="font-display text-lg font-bold text-white mt-1">${escapeHtml(p.title)}</h3><p class="text-xs text-zinc-400 mt-1">${escapeHtml(p.slug)}</p></div></div>\n                <p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(p.short_description)}</p>\n                <div class="flex flex-wrap gap-2 mt-auto pt-2 border-t border-white/10"><button type="button" data-project-edit="${escapeHtml(p.id)}" class="px-3 py-2 rounded-lg bg-sky-500/15 text-sky-200 text-xs font-semibold">Modifier</button><button type="button" data-project-toggle="${escapeHtml(p.id)}" class="px-3 py-2 rounded-lg bg-white/10 text-zinc-200 text-xs font-semibold">${p.is_published?'Masquer':'Publier'}</button><button type="button" data-project-delete="${escapeHtml(p.id)}" class="px-3 py-2 rounded-lg bg-rose-500/15 text-rose-200 text-xs font-semibold">Supprimer</button></div></article>`).join('');
+            if (window.lucide?.createIcons) window.lucide.createIcons();
+            wrap.querySelectorAll('[data-project-edit]').forEach(btn=>btn.addEventListener('click',()=>{
+                const p=projectsCache.find(x=>x.id===btn.dataset.projectEdit); if(!p)return;
+                const set=(id,v)=>{document.getElementById(id).value=v??'';};
+                set('project-id',p.id); set('project-title',p.title); set('project-slug',p.slug); set('project-category',p.category||'vitrine'); set('project-client',p.client); set('project-duration',p.duration); set('project-site',p.site_url); set('project-short',p.short_description); set('project-cover',p.cover_image_url); set('project-tech',p.technologies); set('project-order',p.sort_order); set('project-problem',p.problem); set('project-objectives',p.objectives); set('project-solution',p.solution); set('project-features',p.features); set('project-result',p.result); document.getElementById('project-published').checked=Boolean(p.is_published);
+                document.getElementById('project-form-title').textContent='Modifier : '+p.title; document.getElementById('project-cancel-btn').classList.remove('hidden'); document.getElementById('project-form').scrollIntoView({behavior:'smooth',block:'center'});
+            }));
+            wrap.querySelectorAll('[data-project-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{const p=projectsCache.find(x=>x.id===btn.dataset.projectToggle);if(!p)return;const {error}=await supabaseClient.from('projects').update({is_published:!p.is_published,updated_at:new Date().toISOString()}).eq('id',p.id);if(error)return showToast(error.message,'error');showToast(p.is_published?'Réalisation masquée.':'Réalisation publiée.','success');await loadProjects();}));
+            wrap.querySelectorAll('[data-project-delete]').forEach(btn=>btn.addEventListener('click',async()=>{const p=projectsCache.find(x=>x.id===btn.dataset.projectDelete);if(!p||!confirm(`Supprimer définitivement « ${p.title} » ?`))return;const {error}=await supabaseClient.from('projects').delete().eq('id',p.id);if(error)return showToast(error.message,'error');showToast('Réalisation supprimée.','success');await loadProjects();}));
+        }
+        document.getElementById('project-form').addEventListener('submit',async e=>{
+            e.preventDefault(); const btn=document.getElementById('project-submit-btn'); btn.disabled=true;
+            try { const id=document.getElementById('project-id').value; const payload=projectPayload(); const result=id?await supabaseClient.from('projects').update(payload).eq('id',id):await supabaseClient.from('projects').insert(payload); if(result.error)throw result.error; resetProjectForm();showToast('Réalisation enregistrée.','success');await loadProjects(); }
+            catch(err){showToast(err.message||'Impossible d’enregistrer la réalisation.','error');} finally {btn.disabled=false;}
+        });
+
+        // ==================== ONGLET 3 : GALERIE & STORAGE ====================
+        async function loadGallery() {
+            const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
+            if (error) return showToast(`Galerie : ${error.message}`, 'error');
+            const items = data || [];
+            document.getElementById('kpi-gallery').textContent = items.length;
+
+            const wrap = document.getElementById('gallery-list');
+            if (!items.length) {
+                wrap.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-zinc-400 col-span-full">Aucune photo dans la galerie.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = items.map((g) => {
+                const imgUrl = safeHttpUrl(g.image_url) || 'https://placehold.co/600x340/070b14/38bdf8?text=NEXORA';
+                return `
+                    <article class="glass-panel rounded-3xl overflow-hidden flex flex-col">
+                        <div class="aspect-video bg-obsidian-950 border-b border-white/[0.06] overflow-hidden">
+                            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x340/070b14/38bdf8?text=NEXORA'">
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-sm font-semibold text-white truncate">${escapeHtml(g.title)}</div>
+                                <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(g.category || 'realisation')}</div>
+                            </div>
+                            <button type="button" data-gal-del="${escapeHtml(g.id)}" data-path="${escapeHtml(g.storage_path || '')}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-xs font-semibold shrink-0 transition-colors">
+                                Supprimer
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            wrap.querySelectorAll('[data-gal-del]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    if (!window.confirm('Supprimer cette photo de la galerie et du bucket ?')) return;
+                    const id = btn.dataset.galDel;
+                    const path = btn.dataset.path;
+                    if (path) {
+                        const { error: stErr } = await supabaseClient.storage.from(MEDIA_BUCKET).remove([path]);
+                        if (stErr) return showToast(`Storage : ${stErr.message}`, 'error');
+                    }
+                    const { error: dbErr } = await supabaseClient.from('gallery').delete().eq('id', id);
+                    if (dbErr) return showToast(dbErr.message, 'error');
+                    showToast('Photo supprimée.', 'success');
+                    await loadGallery();
+                });
+            });
+        }
+
+        document.getElementById('gallery-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('gal-file');
+            const file = fileInput.files?.[0];
+            if (!file) return;
+
+            const btn = document.getElementById('gal-upload-btn');
+            btn.disabled = true;
+            let uploadedPath = null;
+            try {
+                const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                const storagePath = `uploads/${safeName}`;
+
+                const { error: upErr } = await supabaseClient.storage.from(MEDIA_BUCKET).upload(storagePath, file, {
+                    cacheControl: '3600',
+                    upsert: false,
+                });
+                if (upErr) throw upErr;
+                uploadedPath = storagePath;
+
+                const { data: pub } = supabaseClient.storage.from(MEDIA_BUCKET).getPublicUrl(storagePath);
+
+                const { error: insErr } = await supabaseClient.from('gallery').insert({
+                    title: document.getElementById('gal-title').value.trim(),
+                    category: document.getElementById('gal-category').value.trim() || 'realisation',
+                    image_url: pub.publicUrl,
+                    storage_path: storagePath,
+                });
+                if (insErr) throw insErr;
+
+                document.getElementById('gallery-form').reset();
+                document.getElementById('gal-category').value = 'realisation';
+                showToast('Photo ajoutée à la galerie.', 'success');
+                await loadGallery();
+            } catch (err) {
+                if (uploadedPath) {
+                    await supabaseClient.storage.from(MEDIA_BUCKET).remove([uploadedPath]);
+                }
+                showToast(`Upload : ${err.message || 'erreur inconnue.'}`, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ==================== ONGLET 4 : PARAMÈTRES ====================
+        async function loadSettings() {
+            const { data, error } = await supabaseClient
+                .from('site_settings')
+                .select('*')
+                .eq('id', 1)
+                .maybeSingle();
+
+            if (error) return showToast(`Paramètres : ${error.message}`, 'error');
+            if (!data) return;
+
+            document.getElementById('set-name').value = data.agency_name || '';
+            document.getElementById('set-slogan').value = data.slogan || '';
+            document.getElementById('set-email').value = data.contact_email || '';
+            document.getElementById('set-phone').value = data.contact_phone || '';
+            document.getElementById('set-availability').value = data.availability_badge || '';
+        }
+
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('set-save-btn');
+            btn.disabled = true;
+            try {
+                const payload = {
+                    id: 1,
+                    agency_name: document.getElementById('set-name').value.trim() || 'NEXORA',
+                    slogan: document.getElementById('set-slogan').value.trim(),
+                    contact_email: document.getElementById('set-email').value.trim(),
+                    contact_phone: document.getElementById('set-phone').value.trim(),
+                    availability_badge: document.getElementById('set-availability').value.trim(),
+                    updated_at: new Date().toISOString(),
+                };
+                const { error } = await supabaseClient.from('site_settings').upsert(payload, { onConflict: 'id' });
+                if (error) throw error;
+                showToast('Paramètres sauvegardés.', 'success');
+            } catch (err) {
+                showToast(err.message || 'Erreur lors de la sauvegarde.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ==================== CHARGEMENT GLOBAL ====================
+        async function refreshAll() {
+            if (!supabaseClient) return;
+            await Promise.allSettled([
+                loadMessages(),
+                loadServices(),
+                loadGallery(),
+                loadProjects(),
+                loadSettings(),
+            ]);
+        }
+
+        document.getElementById('refresh-all-btn').addEventListener('click', async () => {
+            await refreshAll();
+            showToast('Données actualisées.', 'info');
+        });
+
+        // ==================== SCÈNE 3D THREE.JS (reprise exacte de index.html) ====================
+        (function initAmbientThree() {
+            const canvas = document.getElementById('admin-ambient-canvas');
+            if (!canvas || typeof THREE === 'undefined') return;
+            try {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+                camera.position.z = 5.4;
+
+                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+                // Anneau orbital bleu électrique
+                const orbitGeo = new THREE.TorusGeometry(1.9, 0.032, 24, 120);
+                const orbitMat = new THREE.MeshBasicMaterial({ color: 0x00b4ff, transparent: true, opacity: 0.72 });
+                const orbitRing = new THREE.Mesh(orbitGeo, orbitMat);
+                orbitRing.rotation.x = Math.PI * 0.35;
+                orbitRing.rotation.y = -Math.PI * 0.15;
+                scene.add(orbitRing);
+
+                // Icosaèdre filaire argent métallique
+                const icoGeo = new THREE.IcosahedronGeometry(1.3, 1);
+                const icoMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.25 });
+                const icosahedron = new THREE.Mesh(icoGeo, icoMat);
+                scene.add(icosahedron);
+
+                // Noyau interne bleu électrique
+                const torusGeo = new THREE.TorusKnotGeometry(0.62, 0.14, 90, 14);
+                const torusMat = new THREE.MeshBasicMaterial({ color: 0x0077ff, wireframe: true, transparent: true, opacity: 0.4 });
+                const torusKnot = new THREE.Mesh(torusGeo, torusMat);
+                scene.add(torusKnot);
+
+                // Particules flottantes
+                const particlesGeo = new THREE.BufferGeometry();
+                const particleCount = 200;
+                const posArray = new Float32Array(particleCount * 3);
+                for (let i = 0; i < particleCount * 3; i++) {
+                    posArray[i] = (Math.random() - 0.5) * 9;
+                }
+                particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                const particlesMat = new THREE.PointsMaterial({ size: 0.03, color: 0x38bdf8, transparent: true, opacity: 0.72 });
+                const particles = new THREE.Points(particlesGeo, particlesMat);
+                scene.add(particles);
+
+                let targetX = 0;
+                let targetY = 0;
+                window.addEventListener('mousemove', (e) => {
+                    targetX = (e.clientX / window.innerWidth - 0.5) * 0.8;
+                    targetY = (e.clientY / window.innerHeight - 0.5) * 0.8;
+                });
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    orbitRing.rotation.z += 0.005;
+                    icosahedron.rotation.y += 0.0025;
+                    icosahedron.rotation.x += 0.0015;
+                    torusKnot.rotation.y -= 0.0045;
+                    torusKnot.rotation.z += 0.0022;
+                    particles.rotation.y += 0.0009;
+                    icosahedron.rotation.y += (targetX - icosahedron.rotation.y) * 0.015;
+                    icosahedron.rotation.x += (targetY - icosahedron.rotation.x) * 0.015;
+                    renderer.render(scene, camera);
+                }
+                animate();
+            } catch (_) {
+                // Fallback silencieux si WebGL est indisponible
+            }
+        })();
+
+        window.addEventListener('load', async () => {
+            if (!window.supabase?.createClient) {
+                showToast('La bibliothèque Supabase ne se charge pas. Vérifie le réseau ou le bloqueur de scripts.', 'error');
+                console.error('[NEXORA] Supabase JS indisponible après le chargement du CDN.');
+                return;
+            }
+            initSupabaseClient();
+            await checkAuthAndLoad();
+        });
+    </script>
+</body>
+</html>
